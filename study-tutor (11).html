@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root{--bg:#f6f5f2;--panel:#fbfaf8;--ink:#23262b;--mute:#6b7078;--line:#e3e1db;--accent:#2f6b66;--on:#fff;--user:#ebe9e3;--ok:#2e7d4f;--bad:#b4442f;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+[data-theme=dark]{--bg:#1c1e21;--panel:#222529;--ink:#e8e6e1;--mute:#9a9ea5;--line:#33373c;--accent:#6fb5ad;--on:#10201e;--user:#2b2e33;--ok:#6fcf97;--bad:#e8856f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mute{color:var(--mute);font-size:13px}
+.lbl{color:var(--mute);font-size:12px;font-weight:500;margin:18px 0 6px}
+.btn,.icon,.chip,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.btn:hover,.icon:hover,.chip:hover{border-color:var(--mute)}
+.btn.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.btn.on{background:var(--accent);color:var(--on)}
+.btn.full{width:100%}
+.icon{padding:6px 10px}
+[hidden]{display:none!important}
+
+#side{width:272px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;overflow:auto;transition:margin .2s}
+body.collapsed #side{margin-left:-272px}
+.brand{font-weight:600;font-size:17px;margin-bottom:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags button{border:1px solid var(--line);background:none;border-radius:99px;padding:3px 11px;font-size:13px}
+.tags button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#hist{list-style:none;margin:0;padding:0;flex:1;min-height:80px}
+#hist li{display:flex;align-items:center;border-radius:6px}
+#hist li:hover,#hist li.on{background:var(--user)}
+#hist li button:first-child{flex:1;text-align:left;border:0;background:none;padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#hist li button:last-child{border:0;background:none;color:var(--mute);padding:4px 8px}
+.foot{border-top:1px solid var(--line);margin-top:12px;padding-top:2px}
+.foot .btn{margin-top:6px}
+
+main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:10px;flex:1;min-width:260px}
+.pill select{max-width:290px}
+.bar{width:90px;height:4px;background:var(--line);border-radius:4px;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+#mstatus{font-size:13px;color:var(--mute);white-space:nowrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+
+#ctx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--panel);min-height:46px}
+#ctx .lbl{margin:0}
+.chip2{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;background:var(--bg)}
+.chip2 img{width:26px;height:26px;border-radius:5px;object-fit:cover;margin-left:-6px}
+.chip2 button{border:0;background:none;color:var(--mute);font-size:16px;padding:0 6px}
+
+#chat{flex:1;overflow:auto;padding:26px 16px}
+#chat>*{max-width:720px;margin:0 auto 18px}
+.empty{color:var(--mute);text-align:center;margin-top:12vh!important}
+.empty h2{color:var(--ink);font-weight:600;margin:0 0 6px}
+.msg.user{background:var(--user);padding:9px 14px;border-radius:14px;width:fit-content;max-width:85%;margin-left:auto;margin-right:max(0px,calc((100% - 720px)/2));white-space:pre-wrap}
+.msg.assistant{line-height:1.65}
+.msg p{margin:0 0 .8em}.msg ul,.msg ol{margin:0 0 .8em;padding-left:1.4em}
+.msg code{font-family:var(--mono);font-size:.88em;background:var(--user);padding:1px 5px;border-radius:4px}
+.msg pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+.msg pre code{background:none;padding:0}
+.katex-display{overflow-x:auto;overflow-y:hidden}
+
+.composer{max-width:760px;width:100%;margin:0 auto;padding:6px 16px 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border-radius:99px;font-size:13px;padding:4px 12px}
+.row{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:8px}
+.row textarea{flex:1;border:0;background:none;resize:none;max-height:160px;outline:0;padding:7px 4px}
+.row .btn{white-space:nowrap}
+.menuwrap{position:relative}
+#menu{position:absolute;bottom:110%;left:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;min-width:200px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+#menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px}
+#menu button:hover{background:var(--user)}
+.loop{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}
+#audio{display:none;align-items:center;gap:3px;height:22px;margin-bottom:6px;color:var(--accent);font-size:13px}
+#audio.on{display:flex}
+#audio i{width:3px;height:6px;background:var(--accent);border-radius:2px;animation:bar 1s ease-in-out infinite}
+#audio i:nth-child(2){animation-delay:.15s}#audio i:nth-child(3){animation-delay:.3s}#audio i:nth-child(4){animation-delay:.45s}#audio i:nth-child(5){animation-delay:.6s}
+#audioLbl{margin-left:8px}
+@keyframes bar{50%{height:18px}}
+
+#quiz{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.1);display:flex;flex-direction:column;z-index:20;animation:slide .22s ease-out}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.qhead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.qhead .mute{flex:1}
+#qBody{overflow:auto;padding:14px}
+.qq{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--bg)}
+.qt{font-weight:500;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:6px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.row2{display:flex;gap:8px;margin-top:8px}.row2 input{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px}
+.fb{margin-top:8px;font-size:14px}.fb.ok b{color:var(--ok)}.fb.no b{color:var(--bad)}
+
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(560px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px}
+dialog .row2{justify-content:flex-end}
+#drop{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,transparent);border:2px dashed var(--accent);font-size:18px;pointer-events:none}
+#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:var(--bg)}.gcard{width:min(360px,90vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;text-align:center}.gcard input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px}.gcard .btn{margin-top:10px;padding:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:min(520px,92vw);opacity:0;pointer-events:none;transition:.2s;z-index:40;font-size:14px}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:760px){#side{position:fixed;z-index:15;height:100%;box-shadow:6px 0 24px rgba(0,0,0,.15)}body.collapsed #side{margin-left:-290px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#board{width:min(820px,58vw);flex:none;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;height:100%;min-width:0}
+#board.big{position:fixed;inset:0;width:100%;z-index:18}
+.stage{flex:1;min-height:0;container-type:size;margin:0 14px;display:flex;align-items:center;justify-content:center}
+.bgen{display:flex;gap:8px;padding:0 14px 10px}.bgen input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px}
+.sp{background:var(--ink);color:transparent;border-radius:5px;padding:0 6px;cursor:pointer;user-select:none;transition:background .6s ease,color .6s ease}.sp.open{background:transparent;color:inherit;cursor:default;user-select:text}.sp *{color:inherit}
+.vid{aspect-ratio:16/9;max-width:340px}.thumb{position:relative;display:block;height:100%}.thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px}.thumb b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;text-shadow:0 2px 10px #000}
+.vid iframe{width:100%;height:100%;border:0;border-radius:10px}.msg a{color:var(--accent)}
+.typing::after{content:'';display:inline-block;width:7px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--accent);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.think{color:var(--mute);font-style:italic;font-size:13.5px;border-left:2px solid var(--line);padding-left:10px;margin-bottom:10px;white-space:pre-wrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}
+.canvaswrap{position:relative;width:min(100cqw,160cqh);aspect-ratio:16/10;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair;overflow:hidden}
+.canvaswrap canvas{position:absolute;inset:0;width:100%;height:100%}
+#cAI{pointer-events:none}
+#bSay{padding:10px 14px;overflow:auto;margin:0;max-height:20vh}
+@media(max-width:900px){#board{position:fixed;inset:0;width:100%;z-index:18}}
+
+/* ---- Visualize + Slides ---- */
+#deck{--sa:#2f6b66;width:min(980px,62vw);flex:none;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;height:100%;min-width:0}
+#deck.big{position:fixed;inset:0;width:100%;z-index:18}
+@media(max-width:1100px){#deck{position:fixed;inset:0;width:100%;z-index:18}}
+#deck .qhead{flex-wrap:wrap}
+.dkbody{flex:1;min-height:0;display:flex}
+#rail{width:140px;flex:none;overflow:auto;padding:12px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.th{position:relative;flex:none;container-type:inline-size;aspect-ratio:16/9;border:2px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;background:#fff}
+.th.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.th .n{position:absolute;right:4px;bottom:1px;font-size:10px;color:#666;z-index:2}
+.th .sl{animation:none;pointer-events:none}
+.th.ghost{border-style:dashed;cursor:default;background:linear-gradient(90deg,var(--line) 0,var(--user) 50%,var(--line) 100%);background-size:200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.dkmain{flex:1;min-width:0;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+#stageWrap{width:100%}
+.sbox{container-type:inline-size;position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.sbox.busy::after{content:'Rewriting…';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.72);font-size:2.6cqw;color:#444}
+#stageWrap:fullscreen{background:#000;display:flex;align-items:center;justify-content:center}
+#stageWrap:fullscreen .sbox{width:min(100vw,177.78vh);border:0;border-radius:0}
+#stageWrap:fullscreen [data-f]:hover{outline:0!important}
+.dknav{display:flex;align-items:center;gap:10px}
+.dknav .loop{margin:0 0 0 auto}
+#dkNotes{min-height:2.6em}
+.dkfoot{border-top:1px solid var(--line);padding:10px 14px}
+.dkfoot .chip2{margin-bottom:2px;max-width:100%}
+.dkfoot .row2{margin-top:6px}
+#printDeck{display:none}
+.pill{min-width:0}.pill select{flex:1 1 90px;min-width:0}#mstatus{overflow:hidden;text-overflow:ellipsis}
+body:has(#deck:not([hidden])) :is(.pill .bar,#mstatus),body:has(#board:not([hidden])) :is(.pill .bar,#mstatus){display:none}
+
+/* slide look (sizes use cqw so every slide scales with its box) */
+.sl{position:absolute;inset:0;padding:5cqw 6cqw 4cqw 7cqw;display:flex;flex-direction:column;color:#1d2024;font-family:var(--sans);line-height:1.25;background:#fff;animation:pop .45s ease-out}
+.sl::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1.3cqw;background:var(--sa)}
+@keyframes pop{from{opacity:0;transform:translateY(1.6cqw)}}
+.sl h1{font-size:4.2cqw;font-weight:600;margin:0}
+.sl h2{font-size:2.8cqw;font-weight:600;margin:0 0 1.4cqw;color:var(--sa)}
+.sl p{margin:1.6cqw 0 0;font-size:2.6cqw;color:#555}
+.sl .hd{display:flex;align-items:center;justify-content:space-between;gap:2cqw;margin-bottom:2.6cqw}
+.sl .em{font-size:4.6cqw;line-height:1}
+.sl ul{list-style:none;margin:0;padding:0;display:grid;gap:1.3cqw}
+.sl li{display:flex;gap:1.6cqw;align-items:flex-start;font-size:2.5cqw;background:color-mix(in srgb,var(--sa) 9%,#fff);border-radius:1cqw;padding:1.2cqw 1.8cqw}
+.sl li::before{content:'';flex:none;width:1cqw;height:1cqw;border-radius:50%;background:var(--sa);margin-top:.9cqw}
+.sl.title{justify-content:center;background:linear-gradient(135deg,color-mix(in srgb,var(--sa) 16%,#fff),#fff 65%)}
+.sl.title .em{font-size:9cqw;margin-bottom:2cqw}
+.sl.title h1{font-size:6.4cqw}
+.flow{display:flex;gap:3cqw;flex:1;align-items:center}
+.st{flex:1;position:relative;background:color-mix(in srgb,var(--sa) 10%,#fff);border:.3cqw solid var(--sa);border-radius:1.4cqw;padding:2cqw 1.6cqw;font-size:2.2cqw;min-height:16cqw}
+.st b{display:block;font-size:2.6cqw;margin-bottom:.8cqw;color:var(--sa)}
+.st+.st::before{content:'→';position:absolute;left:-2.7cqw;top:50%;transform:translateY(-50%);font-size:2.6cqw;color:var(--sa)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;flex:1;align-content:start}
+.sl.big{justify-content:center}
+.sl .lab{font-size:2.4cqw;color:var(--sa);font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2cqw}
+.sl .bigtxt{font-size:5.6cqw;font-weight:600;line-height:1.2}
+.sl .cap{margin-top:2.4cqw;font-size:2.4cqw;color:#555}
+.sbox [data-f]{border-radius:.6cqw}
+.sbox [data-f]:hover{outline:.25cqw dashed color-mix(in srgb,var(--sa) 55%,transparent)}
+.sbox .picked{outline:.3cqw solid var(--sa)!important}
+::highlight(pick){background:#ffd54a;color:#111}
+.sl{isolation:isolate;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--sa) 4%,#fff))}
+.sl::after{content:'';position:absolute;z-index:-1;right:-6cqw;bottom:-8cqw;width:22cqw;height:22cqw;border-radius:50%;background:color-mix(in srgb,var(--sa) 8%,transparent)}
+.sl.title::after{width:46cqw;height:46cqw;right:-12cqw;bottom:-16cqw;background:color-mix(in srgb,var(--sa) 12%,transparent)}
+.sl.title h1{font-size:6.8cqw;line-height:1.1}.sl.title p{font-size:2.8cqw}.sl h1{letter-spacing:-.01em}
+.sl li{font-size:2.7cqw;box-shadow:0 .2cqw .6cqw rgba(0,0,0,.06)}
+.sl .prob{font-size:2.7cqw;background:color-mix(in srgb,var(--sa) 9%,#fff);border-left:.6cqw solid var(--sa);padding:1.4cqw 2cqw;border-radius:1cqw;margin-bottom:1.6cqw}
+.sl ol.wk{list-style:none;margin:0;padding:0;display:grid;gap:1.1cqw;counter-reset:w}
+.sl ol.wk li{background:none;box-shadow:none;padding:.4cqw 0;font-size:2.5cqw;align-items:center}
+.sl ol.wk li::before{content:counter(w);counter-increment:w;width:3.4cqw;height:3.4cqw;margin:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:2cqw;font-weight:600}
+.sl .ans{margin-top:auto;font-size:2.8cqw;font-weight:600;color:#fff;background:var(--sa);border-radius:1cqw;padding:1.4cqw 2cqw}
+.sl.check .q{font-size:4.4cqw}
+.sl .opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;margin-top:2.2cqw}
+.sl .opts div{display:flex;gap:1.4cqw;align-items:center;font-size:2.5cqw;border:.25cqw solid var(--sa);border-radius:1cqw;padding:1.2cqw 1.6cqw;background:#fff}
+.sl .opts i{font-style:normal;font-weight:600;color:var(--sa)}
+.sl .reveal{margin-top:2.6cqw;font-size:2.6cqw;font-weight:600;color:var(--sa)}
+#printDeck .sp{background:none;color:inherit}
+#hist li.fold{display:block}#hist li.fold:hover{background:none}#hist details>ul{list-style:none;margin:0;padding:0 0 4px 6px}#hist summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--mute);padding:6px 4px}
+#topicChip{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media print{
+  body>*:not(#printDeck){display:none!important}
+  #printDeck{display:block}
+  #printDeck .sbox{width:100vw;border:0;border-radius:0;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #printDeck .sl{animation:none}
+  @page{size:landscape;margin:0}
+}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script async defer src="https://accounts.google.com/gsi/client"></script>
+<script async defer src="https://apis.google.com/js/api.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script type="module">
+
+/* ===== GOOGLE DRIVE CONFIG (optional; the app works without it) =====
+ 1. console.cloud.google.com → create a project → enable "Google Drive API" and "Google Picker API".
+ 2. Credentials → OAuth client ID (Web). Add the site address you host this on to "Authorized JavaScript origins".
+ 3. Credentials → API key (restrict it to the Picker API and your site address). */
+const GOOGLE_CLIENT_ID = '193314200682-jlp3lholu81smt7ki2d9j9s8bbipia6d.apps.googleusercontent.com'; // client ID is public by design. Never put the client secret in this file
+const GOOGLE_API_KEY = 'AIzaSyBMXgdBdyu9gQQf4Edws9RXvHTwELLWBuo';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file openid email profile';
+
+/* Gemini cloud tutor (no download). The key is visible to anyone who opens the page, so restrict it to this site in Google AI Studio / Cloud Console. */
+const GEMINI_API_KEY = 'AQ.Ab8RN6IoyEpIJidK-LFRTodjcmFoNXvcnBRytiVEHr1LsoxOyw';
+const GEMINI_MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-2.5-flash']; // tries the next one if a model isn't available for your key
+const GROQ_API_KEY = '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';
+let gm = null; // Groq models are discovered from your key at runtime, so retired ones can't break the app; Groq handles chat, quizzes, screenshots and speech; Gemini still does the whiteboard, diagrams and images
+async function groqModels() {
+  if (gm) return gm;
+  const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + GROQ_API_KEY } });
+  if (!r.ok) throw new Error('Groq error ' + r.status + ' while listing models. Check the API key.');
+  const ids = (await r.json()).data.map(m => m.id), chat = ids.filter(i => !/whisper|tts|guard|safeguard|orpheus|embed|compound/i.test(i));
+  const pick = (...rs) => { for (const re of rs) { const f = chat.find(i => re.test(i)); if (f) return f; } };
+  gm = { text: pick(/gpt-oss-20b/, /8b-instant/, /gpt-oss-120b/, /./), vision: pick(/scout/, /maverick/, /vision/), stt: ids.find(i => /whisper.*turbo/.test(i)) || ids.find(i => /whisper/.test(i)) };
+  console.log('Groq models:', gm); return gm;
+}
+async function groqGen(msgs, sys, max, cb) {
+  const g = await groqModels(), img = S.ctx.image; if (img && !g.vision) return false;
+  const model = img ? g.vision : g.text, oss = /gpt-oss/.test(model);
+  const messages = [{ role: 'system', content: sys }, ...msgs.map((x, i) => ({ role: x.role, content: i === 0 && img ? [{ type: 'image_url', image_url: { url: img } }, { type: 'text', text: x.content }] : x.content }))];
+  let res; try { res = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + GROQ_API_KEY }, body: JSON.stringify({ model, ...(oss ? { reasoning_effort: 'low', include_reasoning: false } : {}), messages, stream: true, temperature: .4, max_tokens: Math.min(4096, max * 6) }) }); }
+  catch { throw new Error('Couldn’t reach Groq. Open this page as a normal browser tab and check your network.'); }
+  if (!res.ok) { if (res.status === 404) gm = null; let t = ''; try { t = (await res.json()).error?.message || ''; } catch { } throw new Error(`Groq error ${res.status}: ${t || 'request failed'}`); }
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+  for (; ;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const ls = buf.split('\n'); buf = ls.pop(); for (const l of ls) if (l.startsWith('data:') && !l.includes('[DONE]')) { try { cb(JSON.parse(l.slice(5)).choices?.[0]?.delta?.content || ''); } catch { } } }
+  return true;
+}
+async function gFetch(method, body, models = GEMINI_MODELS) {
+  for (const m of models) {
+    let res, b = body;
+    for (let t = 0; t < 2; t++) {
+      try { res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY }, body: JSON.stringify(b) }); }
+      catch { throw new Error('Couldn’t reach Gemini. Open this page as a normal browser tab (not a preview window) and make sure your network allows generativelanguage.googleapis.com.'); }
+      if (res.status === 400 && b.generationConfig?.thinkingConfig) { b = { ...b, generationConfig: { ...b.generationConfig, thinkingConfig: undefined } }; continue; }
+      break;
+    }
+    if (res.status === 404) continue;
+    if (!res.ok) { let t = ''; try { t = (await res.json()).error?.message || ''; } catch { } throw new Error(`Gemini error ${res.status}: ${t || 'request failed'}`); }
+    return res;
+  }
+  throw new Error('None of the configured Gemini models are available for this key.');
+}
+const LIMIT = { vision: 2500, text: 6000, gemini: 30000 };
+const SUBJECTS = ['Math', 'Bio', 'Chem', 'History', 'English', 'CS'];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const S = { model: 'gemini', mode: 'tutor', subject: 'Math', msgs: [], sid: null, busy: false, ctx: { text: '', name: '', image: '', imgName: '' } };
+S.recMode = !!GROQ_API_KEY; S.deck = newDeck();
+const loaded = {}, loading = {};
+let toastT;
+
+function toast(m, ms = 5000) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+
+/* ---------- Supabase (chats + folders saved to your account) ---------- */
+const SUPABASE_URL = 'https://hufquidanmyswsmhvdfq.supabase.co';
+const SUPABASE_KEY = ''; // paste the PUBLISHABLE key (sb_publishable_...) from Project Settings → API Keys. NEVER the secret key.
+const sb = SUPABASE_KEY && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const setSync = t => { $('sync').textContent = t; };
+const toRow = r => ({ id: r.id, title: r.title, subject: r.subject, topic: r.topic || '', folder: r.folder || '', msgs: r.msgs, ctx_name: r.ctxName || '', ctx_text: r.ctxText || '', deck: r.deck || null, updated_at: new Date(r.t || Date.now()).toISOString() });
+const fromRow = x => ({ id: +x.id, title: x.title, subject: x.subject, topic: x.topic, folder: x.folder, msgs: x.msgs || [], ctxName: x.ctx_name, ctxText: x.ctx_text, deck: x.deck, t: Date.parse(x.updated_at) });
+let pushT;
+function push(r) { if (!sb || !S.uid) return; clearTimeout(pushT); pushT = setTimeout(async () => { const { error } = await sb.from('sessions').upsert(toRow(r)); setSync(error ? 'Cloud save failed: ' + error.message : 'Saved to cloud ✓'); }, 1200); }
+async function pull() {
+  if (!sb || !S.uid) return;
+  const { data, error } = await sb.from('sessions').select('*').order('updated_at', { ascending: false }).limit(200);
+  if (error) return setSync('Cloud load failed: ' + error.message);
+  const map = new Map(sessions().map(x => [x.id, x]));
+  data.forEach(x => { const r = fromRow(x), l = map.get(r.id); if (!l || (l.t || 0) <= r.t) map.set(r.id, r); });
+  const all = [...map.values()].sort((a, b) => (b.t || 0) - (a.t || 0)); store(all);
+  const have = new Set(data.map(x => +x.id)), up = all.filter(x => !have.has(x.id)).map(toRow);
+  if (up.length) await sb.from('sessions').upsert(up);
+  renderHist(); setSync('Synced ✓');
+}
+
+/* ---------- Topic detection: keeps the tutor on topic and sorts chats into folders ---------- */
+const TOPIC_SYS = () => `You label study conversations. Reply with ONLY JSON: {"status":"same"|"new"|"offtopic","topic":"2 to 5 word specific topic","folder":"1 to 3 word broader area, like Algebra or Cell Biology","subject":"Math|Bio|Chem|History|English|CS|Other"}. status "same": the message continues the current topic or is a natural follow-up. "new": it starts a different study topic. "offtopic": it is not about studying or schoolwork at all (chit-chat, games, jokes, unrelated favors). For "same", repeat the current topic and folder. Reuse a folder from the existing list whenever it fits.`;
+async function topicGate(text) {
+  S.off = false;
+  if ((S.msgs.length && text.split(/\s+/).length < 4) || (!$('deck').hidden && S.deck.slides.length) || !$('board').hidden) return;
+  const folders = [...new Set(sessions().map(s => s.folder).filter(Boolean))].join(', ') || 'none';
+  const ctx = S.ctx.name || S.ctx.imgName ? `\nAttached material: ${S.ctx.name || S.ctx.imgName} ${S.ctx.text.slice(0, 200)}` : '';
+  const recent = S.msgs.slice(-4).map(m => m.content.slice(0, 160)).join(' | ');
+  let r = null;
+  try { r = jparse(await Promise.race([generate([{ role: 'user', content: `Existing folders: ${folders}\nCurrent topic: ${S.topic || 'none'}\nCurrent folder: ${S.folder || 'none'}\nRecent messages: ${recent || 'none'}${ctx}\nNew message: ${text.slice(0, 400)}` }], { sys: TOPIC_SYS(), quiz: true, max: 80 }).catch(() => null), new Promise(res => setTimeout(res, 3500))])); } catch { }
+  if (!r) { S.folder ||= S.subject; return; }
+  const cl = (v, n) => String(v || '').replace(/["\n]/g, ' ').trim().slice(0, n), topic = cl(r.topic, 48), folder = cl(r.folder, 30);
+  if (SUBJECTS.includes(r.subject) && r.subject !== S.subject) { S.subject = r.subject; renderSubjects(); }
+  if (r.status === 'new' && S.msgs.length >= 2) {
+    save(); S.sid = null; S.msgs = []; S.deck = newDeck(); stopViz(); $('board').hidden = true; closeDeck(); renderChat();
+    S.topic = topic; S.folder = folder || S.subject; toast(`New topic: ${topic}. Started a fresh chat in the “${S.folder}” folder.`, 6000);
+  } else if (r.status === 'offtopic') S.off = true;
+  else if (!S.topic || r.status === 'new') { S.topic = topic || S.topic; S.folder = folder || S.folder || S.subject; }
+  renderTopic(); renderHist();
+}
+function renderTopic() { const c = $('topicChip'); c.hidden = !S.topic; c.textContent = `📁 ${S.folder || S.subject} › ${S.topic}`; }
+
+/* ---------- Voice engine: Gemini neural voices, browser voice as fallback ---------- */
+const VOICES = ['Kore', 'Aoede', 'Leda', 'Puck', 'Charon', 'Fenrir', 'Zephyr'];
+S.voice = localStorage.getItem('tutor.voice') || 'Kore';
+const V = { ctx: null, src: null, id: 0, gemBad: 0 };
+const unlockAudio = () => { try { V.ctx ??= new (window.AudioContext || window.webkitAudioContext)(); V.ctx.resume(); } catch { } };
+addEventListener('pointerdown', unlockAudio); addEventListener('keydown', unlockAudio);
+function stopSpeech() { V.id++; try { V.src?.stop(); } catch { } V.src = null; window.speechSynthesis?.cancel(); }
+const mathSay = m => m.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1 over $2').replace(/\\sqrt\{([^}]*)\}/g, 'square root of $1').replace(/\^2\b/g, ' squared').replace(/\^3\b/g, ' cubed').replace(/\^\{?([^}\s]+)\}?/g, ' to the power $1').replace(/\\(cdot|times)/g, ' times ').replace(/\\div/g, ' divided by ').replace(/\\pi/g, ' pi ').replace(/\\[a-zA-Z]+/g, ' ').replace(/=/g, ' equals ').replace(/\+/g, ' plus ').replace(/(\w)\s*-\s*(\w)/g, '$1 minus $2').replace(/[{}\\]/g, '');
+const speechText = t => String(t).replace(/```[\s\S]*?```/g, ' The code is on screen. ').replace(/\|\|/g, '').replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (_, a, b) => ' ' + mathSay(a || b) + ' ').replace(/https?:\/\/\S+/g, ' link ').replace(/[*_`#>|~]/g, '').replace(/\s+/g, ' ').trim();
+function speechChunks(t) { const s = t.match(/[^.!?:;]+[.!?:;]*\s*/g) || [t], o = []; let c = ''; for (const x of s) { if ((c + x).length > 200 && c) { o.push(c.trim()); c = x; } else c += x; } if (c.trim()) o.push(c.trim()); return o; }
+async function gemAudio(text) {
+  const r = await gFetch('generateContent', { contents: [{ parts: [{ text: 'Say in a warm, calm, encouraging tutor voice: ' + text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice } } } } }, ['gemini-2.5-flash-preview-tts']);
+  const d = (await r.json()).candidates?.[0]?.content?.parts?.[0]?.inlineData?.data; if (!d) throw new Error('no audio');
+  unlockAudio(); const bin = atob(d), n = bin.length >> 1, b = V.ctx.createBuffer(1, n, 24000), ch = b.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = ((bin.charCodeAt(2 * i) | bin.charCodeAt(2 * i + 1) << 8) << 16 >> 16) / 32768;
+  return b;
+}
+const playBuf = b => new Promise(res => { const s = V.ctx.createBufferSource(); s.buffer = b; s.connect(V.ctx.destination); V.src = s; s.onended = res; s.start(); });
+const bestVoice = () => { const rank = v => (/Natural|Neural|Online/i.test(v.name) ? 4 : 0) + (/Premium|Enhanced/i.test(v.name) ? 3 : 0) + (/Google US|Samantha|Ava|Aria|Jenny|Allison/i.test(v.name) ? 2 : 0) + (v.lang === 'en-US' ? 1 : 0) - (/Zira|David|Fred|Albert|Bad|Bells|Boing|Whisper/i.test(v.name) ? 3 : 0); return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => rank(b) - rank(a))[0]; };
+const browserSay = t => new Promise(res => { if (!window.speechSynthesis) return res(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 1.02; const v = bestVoice(); if (v) u.voice = v; u.onend = u.onerror = res; speechSynthesis.speak(u); });
+/* Resolves true when finished, false if something interrupted it. Fetches the next sentence while the current one plays. */
+async function speakText(text) {
+  stopSpeech(); const my = V.id, parts = speechChunks(speechText(text)); if (!parts.length) return true;
+  const getG = p => S.voice !== 'browser' && Date.now() > V.gemBad ? gemAudio(p).catch(() => { V.gemBad = Date.now() + 120000; return null; }) : Promise.resolve(null);
+  let next = getG(parts[0]);
+  for (let i = 0; i < parts.length; i++) {
+    const buf = await next; if (my !== V.id) return false;
+    next = i + 1 < parts.length ? getG(parts[i + 1]) : null;
+    if (buf) await playBuf(buf); else await browserSay(parts[i]);
+    if (my !== V.id) return false;
+  }
+  return true;
+}
+
+/* ---------- Model loading (Transformers.js, WebGPU → WASM fallback) ---------- */
+function setStatus(txt, pct) { $('mstatus').textContent = txt; if (pct != null) $('prog').style.width = pct + '%'; }
+async function hasGPU() { try { return !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch { return false; } }
+
+function loadModel() { return Promise.resolve(loaded.gemini ??= { device: 'cloud' }); }
+function switchModel(k) {
+  S.model = k; $('model').value = k;
+  if (k === 'gemini') return setStatus('Ready (Groq)', 100);
+  if (loaded[k]) setStatus('Ready (Cached Offline)', 100); else { setStatus('Not loaded', 0); loadModel(k).catch(e => toast(e.message, 8000)); }
+}
+
+/* ---------- Prompting + generation ---------- */
+function sysText(o) {
+  if (o.sys) return o.sys;
+  let s = `You are a patient high-school ${S.subject} tutor. Write math in LaTeX using $...$ and $$...$$. ` + (S.topic ? `The current study topic is "${S.topic}". Stay on this topic and the student's study material, and tie side questions back to it. ` : '') + (S.off ? 'The student’s latest message is not about studying. Say in one friendly sentence that you’re here to help them study, do not answer it, and ask one question that brings them back to the topic. ' : '');
+  if (o.quiz) return 'You write study quizzes. Output only valid JSON.';
+  s += S.mode === 'tutor'
+    ? 'TUTOR MODE: Answer the student’s question clearly and briefly, walking through the idea step by step. Then add "**Try it:**" with 1 or 2 small practice questions, each followed on the next line by its answer hidden in spoiler markup like ||answer||. Never reveal practice answers outside the spoiler. If the student says they don’t get it or seems stuck, explain it a different way, then ask if they want a short video and some practice. When they attempt something, say what is right and what to fix.'
+    : 'EXPLAIN MODE: Give a clear step-by-step explanation, then state the answer.';
+  if (!o.voice) s += ' STYLE: think out loud like a tutor writing on a board. Start immediately with the first useful sentence (no preamble), use short sentences and short paragraphs, and build one idea at a time.';
+  if (o.voice) s += ' Reply in under 60 words as natural speech: contractions, short sentences, a warm encouraging tone, no markdown or LaTeX, and say math in words (for example "x squared plus three"). End with a short question that keeps the student going when it fits.';
+  if (S.ctx.text) s += `\n\nStudy material:\n"""${S.ctx.text.slice(0, LIMIT[S.model])}"""`;
+  return s;
+}
+async function generate(msgs, o = {}) {
+  const sys = sysText(o), max = o.max || (o.voice ? 160 : 600), key = S.model;
+  let acc = ''; const cb = t => { acc += t; o.onTok && o.onTok(acc); };
+  const r = await loadModel(key);
+  const opts = { max_new_tokens: max, do_sample: false, repetition_penalty: 1.1 };
+  let gerr = null, used = false;
+  if (GROQ_API_KEY && !o.gem && (o.quiz || !S.think)) { try { used = await groqGen(msgs, sys, max, cb); } catch (e) { if (acc) return acc.trim(); gerr = e; } }
+  if (!used) try {
+    const contents = msgs.map((x, i) => ({ role: x.role === 'assistant' ? 'model' : 'user', parts: [...(i === 0 && S.ctx.image ? [{ inline_data: { mime_type: 'image/jpeg', data: S.ctx.image.split(',')[1] } }] : []), { text: x.content }] }));
+    const th = !o.quiz && S.think ? { includeThoughts: true, thinkingBudget: 1024 } : { thinkingBudget: 0 }; let thAcc = '';
+    const res = await gFetch('streamGenerateContent?alt=sse', { systemInstruction: { parts: [{ text: sys }] }, contents, generationConfig: { maxOutputTokens: Math.min(8192, max * 8), temperature: 0.4, thinkingConfig: th, ...(o.quiz ? { responseMimeType: 'application/json' } : {}) } });
+    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+    for (; ;) {
+      const { done, value } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
+      for (const l of lines) if (l.startsWith('data:')) { try { for (const p of (JSON.parse(l.slice(5)).candidates?.[0]?.content?.parts || [])) p.thought ? o.onThink && o.onThink(thAcc += p.text || '') : cb(p.text || ''); } catch { } }
+    }
+  } catch (e) { if (o.gem && GROQ_API_KEY && !acc) { try { used = await groqGen(msgs, sys, max, cb); } catch { } if (used) return acc.trim(); } throw gerr || e; }
+  return acc.trim();
+}
+
+/* ---------- Markdown + KaTeX ---------- */
+function md(src, inline) {
+  const st = [], keep = h => '\u0000' + (st.push(h) - 1) + '\u0000';
+  const tex = (m, d) => { try { return window.katex ? katex.renderToString(m.trim(), { displayMode: d, throwOnError: false }) : esc(m); } catch { return esc(m); } };
+  let s = src.replace(/```\w*\n?([\s\S]*?)```/g, (_, c) => keep(`<pre><code>${esc(c.trim())}</code></pre>`))
+    .replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, a, b) => keep(tex(a || b, true)))
+    .replace(/\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\)/g, (_, a, b) => keep(tex(a || b, false)));
+  s = esc(s).replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/\|\|(.+?)\|\|/g, '<span class=\"sp\" tabindex=\"0\">$1</span>');
+  if (!inline) s = s.split(/\n{2,}/).map(b => {
+    const L = b.split('\n');
+    if (L.every(l => /^\s*[-*•]\s/.test(l))) return '<ul>' + L.map(l => '<li>' + l.replace(/^\s*[-*•]\s/, '') + '</li>').join('') + '</ul>';
+    if (L.every(l => /^\s*\d+[.)]\s/.test(l))) return '<ol>' + L.map(l => '<li>' + l.replace(/^\s*\d+[.)]\s/, '') + '</li>').join('') + '</ol>';
+    if (/^\u0000\d+\u0000$/.test(b.trim())) return b;
+    return '<p>' + L.join('<br>') + '</p>';
+  }).join('');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => st[i]);
+}
+
+/* ---------- Spoiler practice, intent routing, video ---------- */
+$('chat').addEventListener('click', e => { const sp = e.target.closest('.sp'); if (sp) sp.classList.add('open'); });
+$('chat').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList?.contains('sp')) e.target.classList.add('open'); });
+const qHtml = (x, i) => `<div class="qq"><div class="qt">${i + 1}. ${md(x.q, 1)}</div>${x.type === 'mc' ? x.options.map((o, k) => `<div>${String.fromCharCode(65 + k)}. ${md(o, 1)}</div>`).join('') : ''}<div class="fb"><span class="sp" tabindex="0">Answer: ${md(x.answer, 1)}. ${md(x.explanation, 1)}</span></div></div>`;
+async function practice(topic, count = 5) {
+  if (S.busy) return toast('One moment…');
+  const mat = S.ctx.text || [topic, ...S.msgs.slice(-6).map(m => m.content)].filter(Boolean).join('\n');
+  if (!mat && !S.ctx.image) return toast('Tell me a topic or add material first.');
+  S.busy = true; if (!S.msgs.length) $('chat').innerHTML = '';
+  const el = addMsg('assistant', ''); el.classList.add('typing'); let n = 0;
+  const show = a => { const qs = objs(a).map(normQ).filter(Boolean).slice(0, count); if (qs.length > n) { n = qs.length; el.innerHTML = '<p>Here’s some practice. Click a blacked-out answer to reveal it.</p>' + qs.map(qHtml).join(''); scroll(); } };
+  try {
+    const raw = await generate([{ role: 'user', content: `${mat ? 'Material:\n' + mat.slice(0, 8000) + '\n\n' : ''}${topic ? 'Topic: ' + topic + '\n' : ''}Write a ${count}-question practice quiz (3 multiple choice, 2 short answer) for a high-school ${S.subject} student. Keep questions and options short. Reply with ONLY a JSON array. Each item: {"q":"question","type":"mc" or "short","options":["a","b","c","d"] (multiple choice only),"answer":"exact text of the correct option, or the short answer","explanation":"one sentence"}` }], { quiz: true, max: 700, onTok: show });
+    show(raw); if (!n) { console.log('Quiz raw output:', raw); throw new Error('I couldn’t build a usable practice set. Try again or name a topic.'); }
+    S.msgs.push({ role: 'assistant', content: `(Practice set: ${topic || S.subject})` }); save();
+  } catch (e) { console.error(e); el.innerHTML = `<p>${esc(e.message)}</p>`; }
+  finally { el.classList.remove('typing'); S.busy = false; }
+}
+async function video(q) {
+  const el = addMsg('assistant', 'Finding a video…');
+  const term = `${S.subject} ${q.replace(/\b(show me|video|youtube|watch|please|can you|find|me|a|an|the|on|about)\b/gi, '').trim()} explained`.slice(0, 120);
+  try {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&safeSearch=strict&maxResults=1&q=${encodeURIComponent(term)}&key=${GOOGLE_API_KEY}`);
+    const v = (await r.json()).items?.[0]; if (!r.ok || !v) throw 0;
+    const id = v.id.videoId, ttl = new DOMParser().parseFromString(v.snippet.title, 'text/html').documentElement.textContent;
+    el.innerHTML = `<p>Here’s a short video on this:</p><div class="vid">${/^https?:/.test(location.protocol) ? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>` : `<a class="thumb" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><b>▶</b></a>`}</div><p class="mute">${esc(ttl)} · <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open on YouTube</a></p>`;
+  } catch { el.innerHTML = `<p>I couldn’t play one inline (the YouTube Data API may not be enabled for your key), so <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(term)}" target="_blank" rel="noopener">open the YouTube results</a> for this.</p>`; }
+  S.msgs.push({ role: 'assistant', content: `(Video: ${term})` }); save();
+}
+async function route(t) {
+  const low = t.toLowerCase(), last = [...S.msgs].reverse().find(m => m.role === 'assistant')?.content || '';
+  const topic = [...S.msgs].reverse().find(m => m.role === 'user' && m.content.length > 12 && !m.content.startsWith('('))?.content || '';
+  const say = () => { if (!S.msgs.length) $('chat').innerHTML = ''; S.msgs.push({ role: 'user', content: t }); addMsg('user', t); $('input').value = ''; autosize(); };
+  if (/^\s*(yes|yeah|yep|sure|ok(ay)?|please|do it|sounds good)\b/.test(low) && /video/i.test(last) && /\?/.test(last)) { say(); await video(topic); await practice(topic); return true; }
+  if (/\b(video|youtube)\b/.test(low)) { say(); await video(t); return true; }
+  if (SLIDE_RE.test(low) || (!$('deck').hidden && S.deck.sel)) { say(); await slideCmd(t); return true; }
+  if (/\b(quiz me|test me|practice (questions?|problems?|set)|more (questions|practice)|(give|make|write|ask)\b.{0,20}\b(questions?|quiz|problems?))\b/.test(low)) { say(); await practice(t); return true; }
+  if (/\b(visuali[sz]e|visually|visual|diagram|illustrate|sketch|whiteboard|draw (me|it|this|that|out|up|a|an|the))\b/.test(low)) { say(); await visualize(t); return true; }
+  return false;
+}
+
+/* ---------- Chat ---------- */
+function scroll() { const c = $('chat'); c.scrollTop = c.scrollHeight; }
+function addMsg(role, text) {
+  const d = document.createElement('div'); d.className = 'msg ' + role;
+  role === 'user' ? d.textContent = text : d.innerHTML = md(text);
+  $('chat').appendChild(d); scroll(); return d;
+}
+function typer(el, fmt = md) {
+  let full = '', i = 0, last = 0, raf = 0, fin = false, res, pt = 0; const p = new Promise(r => res = r);
+  const end = () => { cancelAnimationFrame(raf); el.classList.remove('typing'); el.innerHTML = fmt(full); res(); };
+  const tick = t => {
+    const back = full.length - i, dt = Math.min(100, t - (pt || t)); pt = t;
+    if (back > 0) { i = Math.min(full.length, i + Math.max(1, Math.round(dt / 1000 * Math.min(500, 55 + back * 1.5)))); if (t - last > 45 || i >= full.length) { last = t; el.innerHTML = fmt(full.slice(0, i)); el.classList.add('typing'); scroll(); } }
+    if (fin && i >= full.length) return end();
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return { set: x => full = x, stop: () => cancelAnimationFrame(raf), done: x => { full = x; fin = true; setTimeout(() => { i = 1e9; end(); }, 30000); return p; } };
+}
+function renderChat() {
+  $('chat').innerHTML = '';
+  if (!S.msgs.length) $('chat').innerHTML = '<div class="empty"><h2>What are we studying?</h2><p>Paste a screenshot of a problem (⌘V), add notes, or just ask a question.</p></div>';
+  S.msgs.forEach(m => addMsg(m.role, m.content));
+}
+async function send(text, voice = false) {
+  text = (text || '').trim(); if (!text || S.busy || S.gating) return;
+  S.gating = 1; try { await topicGate(text); } finally { S.gating = 0; }
+  if (await route(text)) return;
+  voice = voice || $('loop').checked; stopSpeech();
+  if (!S.msgs.length) $('chat').innerHTML = '';
+  S.busy = true; $('input').value = ''; autosize();
+  S.msgs.push({ role: 'user', content: text }); addMsg('user', text);
+  const el = addMsg('assistant', ''); el.classList.add('typing'); const ty = typer(el); let th = null, tt = null, thAcc = '';
+  let w = S.msgs.slice(-8); while (w.length && w[0].role !== 'user') w.shift();
+  try {
+    const out = await generate(w, { voice, onTok: a => ty.set(a), onThink: a => { thAcc = a; if (!th) { th = document.createElement('div'); th.className = 'think'; el.before(th); tt = typer(th, esc); } tt.set(a); } });
+    tt && tt.done(thAcc); await ty.done(out || 'I didn’t get an answer for that. Try rephrasing.');
+    S.msgs.push({ role: 'assistant', content: out }); save();
+    if (voice && out) speak(out);
+  } catch (e) {
+    console.error(e); ty.stop(); el.classList.remove('typing'); el.innerHTML = `<p>${esc(e.message || 'Something went wrong.')}</p>`; S.msgs.pop();
+    $('loop').checked = false; audio('', '');
+  } finally { S.busy = false; }
+}
+
+/* ---------- Voice (Web Speech API) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec, listening = false, stopRec = null, onHeard = null;
+const heard = t => { const f = onHeard; onHeard = null; $('input').value = ''; f ? f(t) : send(t, true); };
+function audio(c, l) { $('audio').className = c; $('audioLbl').textContent = l || ''; }
+async function getMic() {
+  try { return await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { throw new Error(e.name === 'NotFoundError' ? 'No microphone found.' : 'Microphone blocked. Click the lock icon in the address bar and allow Microphone. Open the page over https:// or localhost, not a preview window.'); }
+}
+async function listen() {
+  if (listening) { onHeard = null; $('loop').checked = false; return stopRec ? stopRec(true) : rec.abort(); }
+  stopSpeech(); let st;
+  try { st = await getMic(); } catch (e) { $('loop').checked = false; return toast(e.message, 9000); }
+  if (SR && !S.recMode) { st.getTracks().forEach(t => t.stop()); srListen(); } else recListen(st);
+}
+function srListen() {
+  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; let got = false, fb = false;
+  rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; $('input').value = t; if (e.results[e.results.length - 1].isFinal) { got = true; rec.stop(); } };
+  rec.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; fb = S.recMode = true; toast('Browser speech service isn’t available here, so I’m switching to Gemini transcription.'); };
+  rec.onend = () => { listening = false; $('mic').classList.remove('on'); audio('', ''); if (got) heard($('input').value); else if (fb) listen(); else if ($('loop').checked && !S.busy) setTimeout(listen, 300); };
+  try { rec.start(); listening = true; $('mic').classList.add('on'); audio('on', 'Listening…'); } catch { S.recMode = true; listen(); }
+}
+function recListen(stream) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)(), src = ac.createMediaStreamSource(stream), pr = ac.createScriptProcessor(4096, 1, 1), chunks = [];
+  let voiced = false, quiet = 0, fin = false; const t0 = Date.now();
+  const finish = async go => {
+    if (fin) return; fin = true; pr.disconnect(); src.disconnect(); stream.getTracks().forEach(t => t.stop()); ac.close(); listening = false; stopRec = null; $('mic').classList.remove('on');
+    if (!go || !voiced) { audio('', ''); if (go !== false && $('loop').checked && !S.busy) setTimeout(listen, 300); return; }
+    audio('on', 'Transcribing…');
+    try { const t = await transcribe(wavOf(chunks, ac.sampleRate)); audio('', ''); if (t) heard(t); else if ($('loop').checked) setTimeout(listen, 300); }
+    catch (e) { audio('', ''); $('loop').checked = false; toast(e.message, 8000); }
+  };
+  pr.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d)); let q = 0; for (const v of d) q += v * v; if (Math.sqrt(q / d.length) > .015) { voiced = true; quiet = 0; } else if (voiced) quiet += d.length / ac.sampleRate; if ((voiced && quiet > 1.3) || Date.now() - t0 > 45000) finish(true); };
+  src.connect(pr); pr.connect(ac.destination); listening = true; stopRec = finish; $('mic').classList.add('on'); audio('on', 'Listening… (tap Mic to send)');
+}
+function wavOf(chunks, sr) {
+  let n = 0; chunks.forEach(c => n += c.length); const all = new Float32Array(n); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+  const k = sr / 16000, m = Math.floor(n / k), buf = new ArrayBuffer(44 + m * 2), v = new DataView(buf), w = (p, t) => [...t].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + m * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, m * 2, true);
+  for (let i = 0; i < m; i++) { const x = Math.max(-1, Math.min(1, all[Math.floor(i * k)])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  return buf;
+}
+async function transcribe(buf) {
+  if (GROQ_API_KEY) {
+    const f = new FormData(); f.append('file', new Blob([buf], { type: 'audio/wav' }), 'a.wav'); f.append('model', (await groqModels()).stt || 'whisper-large-v3-turbo'); f.append('language', 'en'); f.append('prompt', 'High-school ' + S.subject + ' tutoring' + (S.topic ? ': ' + S.topic : '') + '.'); f.append('temperature', '0');
+    const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + GROQ_API_KEY }, body: f });
+    if (!r.ok) throw new Error('Groq transcription error ' + r.status); return ((await r.json()).text || '').trim();
+  }
+  let b = '', u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  const r = await gFetch('generateContent', { contents: [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data: btoa(b) } }, { text: 'Transcribe this speech exactly. Reply with only the transcript, or nothing if there is no speech.' }] }], generationConfig: { temperature: 0, maxOutputTokens: 400, thinkingConfig: { thinkingBudget: 0 } } });
+  return ((await r.json()).candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+}
+function speak(t) { audio('on', 'Speaking…'); speakText(t).then(ok => { if (!ok) return; audio('', ''); if ($('loop').checked) setTimeout(listen, 250); }); }
+
+/* ---------- Study material: screenshots, PDFs, notes ---------- */
+function renderCtx() {
+  const c = S.ctx, h = [];
+  if (c.image) h.push(`<span class="chip2"><img src="${c.image}" alt="">${esc(c.imgName || 'Screenshot')}<button data-x="image" aria-label="Remove image">×</button></span>`);
+  if (c.text) h.push(`<span class="chip2">${esc(c.name)}<button data-x="text" aria-label="Remove document">×</button></span>`);
+  $('ctx').innerHTML = h.length ? '<span class="lbl">Studying</span>' + h.join('') : '<span class="mute">No study material yet. Paste a screenshot (⌘V), drop a PDF, or use + Attach for a Google Doc or notes.</span>';
+}
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .9)); };
+    im.onerror = () => rej(new Error('Couldn’t read that image.')); im.src = u;
+  });
+}
+async function addFile(f) {
+  if (!$('board').hidden && f.type.startsWith('image/')) return setBgFile(f);
+  try {
+    if (f.type.startsWith('image/')) {
+      S.ctx.image = await shrink(f); S.ctx.imgName = f.name || 'Screenshot';
+      if (S.model === 'text') { switchModel('vision'); toast('Switched to the Vision Tutor so it can read your screenshot.'); }
+    } else if (f.type === 'application/pdf') {
+      if (!window.pdfjsLib) throw new Error('The PDF reader is still loading. Try again in a moment.');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise; let t = '';
+      for (let i = 1; i <= Math.min(pdf.numPages, 40); i++) t += (await (await pdf.getPage(i)).getTextContent()).items.map(x => x.str).join(' ') + '\n';
+      if (t.trim().length < 20) throw new Error('No selectable text in this PDF (it may be a scan). Try a screenshot instead.');
+      S.ctx.text = t; S.ctx.name = f.name;
+    } else throw new Error('Use a PNG, JPG, WEBP or PDF file.');
+    renderCtx(); ctxAdded();
+  } catch (e) { toast(e.message, 7000); }
+}
+
+/* ---------- Google Drive ---------- */
+let token = null, tc;
+const driveConfigured = () => !GOOGLE_CLIENT_ID.startsWith('YOUR_') && !GOOGLE_API_KEY.startsWith('YOUR_');
+function setDrive() { $('driveStatus').textContent = token ? 'Connected' + (S.user ? ' as ' + S.user : '') : 'Not connected'; $('driveBtn').textContent = token ? 'Reconnect' : 'Connect Google Drive'; }
+function connectDrive(then) {
+  if (!driveConfigured()) return toast('Add GOOGLE_CLIENT_ID and GOOGLE_API_KEY at the top of app.js to use Drive. You can still paste notes.', 8000);
+  if (!window.google?.accounts) return toast('Google sign-in is still loading, or your network is blocking it.');
+  tc ??= google.accounts.oauth2.initTokenClient({ client_id: GOOGLE_CLIENT_ID, scope: DRIVE_SCOPE, error_callback: e => toast('Google sign-in was closed or blocked (' + (e.type || 'error') + '). Allow popups for this page and make sure this address is an authorized JavaScript origin.', 9000), callback: r => { if (r.error) return toast('Google sign-in failed: ' + r.error); token = r.access_token; setDrive(); then && then(); } });
+  tc.callback = r => { if (r.error) return toast('Google sign-in failed: ' + r.error); token = r.access_token; setDrive(); then && then(); };
+  tc.requestAccessToken({ prompt: token ? '' : 'consent' });
+}
+async function afterSignIn() {
+  try { const u = await (await dfetch('https://www.googleapis.com/oauth2/v3/userinfo')).json(); S.user = u.email || u.name || ''; } catch { }
+  setDrive(); $('gate').hidden = true;
+}
+async function dfetch(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + token } });
+  if (r.status === 401) { token = null; setDrive(); throw new Error('Your Google session expired. Reconnect Drive and try again.'); }
+  if (!r.ok) throw new Error('Google Drive error ' + r.status);
+  return r;
+}
+async function pickDoc() {
+  if (!token) return connectDrive(pickDoc);
+  if (!window.gapi) return toast('Google Picker is still loading. Try again in a moment.');
+  await new Promise(r => gapi.load('picker', r));
+  new google.picker.PickerBuilder().addView(new google.picker.DocsView(google.picker.ViewId.DOCUMENTS)).setOAuthToken(token).setDeveloperKey(GOOGLE_API_KEY)
+    .setCallback(async d => {
+      if (d.action !== google.picker.Action.PICKED) return;
+      const f = d.docs[0];
+      try {
+        const t = await (await dfetch(`https://www.googleapis.com/drive/v3/files/${f.id}/export?mimeType=text/plain`)).text();
+        S.ctx.text = t; S.ctx.name = f.name; renderCtx(); toast('Loaded “' + f.name + '”.'); ctxAdded();
+      } catch (e) { toast(e.message, 7000); }
+    }).build().setVisible(true);
+}
+async function saveToDrive(name, text) {
+  if (!token) return connectDrive(() => saveToDrive(name, text));
+  const b = 'tutor' + Date.now();
+  const body = `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, mimeType: 'application/vnd.google-apps.document' })}\r\n--${b}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${text}\r\n--${b}--`;
+  try {
+    const f = await (await dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body })).json();
+    toast('Saved to Google Drive.'); if (f.webViewLink) window.open(f.webViewLink, '_blank', 'noopener');
+  } catch (e) { toast(e.message, 7000); }
+}
+
+/* ---------- Practice set ---------- */
+let quiz = [], score = 0, done = 0;
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9. ]/g, ' ').replace(/\s+/g, ' ').trim();
+const normQ = x => x && x.q && x.answer ? (o => ({ q: String(x.q), options: o, answer: String(x.answer), explanation: String(x.explanation || ''), type: o.length > 1 ? 'mc' : 'short' }))((x.options || []).map(String)) : null;
+function objs(r) { const out = []; let d = 0, st = -1, q = false, e = false; for (let i = r.indexOf('[') + 1; i < r.length; i++) { const c = r[i]; if (q) { if (e) e = false; else if (c === '\\') e = true; else if (c === '"') q = false; continue; } if (c === '"') q = true; else if (c === '{') { if (!d) st = i; d++; } else if (c === '}' && --d === 0 && st >= 0) { try { out.push(JSON.parse(r.slice(st, i + 1))); } catch { } st = -1; } } return out; }
+function parseQuiz(r) {
+  const bad = 'The model didn’t return a usable quiz. Try again, or add more detail to your notes.';
+  const a = r.indexOf('['), b = r.lastIndexOf(']'); if (a < 0 || b < a) throw new Error(bad);
+  let j; try { j = JSON.parse(r.slice(a, b + 1).replace(/,\s*([\]}])/g, '$1')); } catch { throw new Error(bad); }
+  const q = (Array.isArray(j) ? j : []).filter(x => x && x.q && x.answer).map(x => ({ q: String(x.q), options: (x.options || []).map(String), answer: String(x.answer), explanation: String(x.explanation || '') }))
+    .map(x => ({ ...x, type: x.options.length > 1 ? 'mc' : 'short' }));
+  if (!q.length) throw new Error(bad); return q.slice(0, 5);
+}
+async function makeQuiz() {
+  if (S.busy) return;
+  const mat = S.ctx.text || S.msgs.slice(-6).map(m => m.content).join('\n');
+  if (!mat && !S.ctx.image) return toast('Add a screenshot, PDF, Google Doc or notes first, or chat about a topic.');
+  S.busy = true; $('quiz').hidden = false; $('qScore').textContent = ''; $('qBody').innerHTML = '<p class="mute">Writing your practice set…</p>';
+  try {
+    let n = 0;
+    const raw = await generate([{ role: 'user', content: `${mat ? 'Material:\n' + mat.slice(0, 8000) + '\n\n' : ''}Write a 5-question practice quiz (3 multiple choice, 2 short answer) for a high-school ${S.subject} student. Keep questions and options short. Reply with ONLY a JSON array. Each item: {"q":"question","type":"mc" or "short","options":["a","b","c","d"] (multiple choice only),"answer":"exact text of the correct option, or the short answer","explanation":"one sentence"}` }], { quiz: true, max: 700, onTok: a => { const qs = objs(a).map(normQ).filter(Boolean).slice(0, 5); if (qs.length > n) { quiz = qs; renderQuiz(n); n = qs.length; } } });
+    if (!n) { quiz = parseQuiz(raw); renderQuiz(); }
+  } catch (e) { $('qBody').innerHTML = `<p>${esc(e.message)}</p><button class="btn" id="qRetry">Try again</button>`; $('qRetry').onclick = makeQuiz; }
+  finally { S.busy = false; }
+}
+function renderQuiz(from = 0) {
+  if (!from) { score = done = 0; $('qBody').innerHTML = ''; } $('qScore').textContent = score + ' / ' + quiz.length + ' correct';
+  quiz.slice(from).forEach((x, i0) => { const i = from + i0;
+    const d = document.createElement('div'); d.className = 'qq';
+    d.innerHTML = `<div class="qt">${i + 1}. ${md(x.q, 1)}</div>` + (x.type === 'mc' ? x.options.map((o, k) => `<button class="opt" data-k="${k}">${md(o, 1)}</button>`).join('') : '<div class="row2"><input placeholder="Your answer"><button class="btn">Check</button></div>') + '<div class="fb" hidden></div>';
+    const fin = (ok) => {
+      if (d.dataset.done) return; d.dataset.done = 1; done++; if (ok) score++;
+      const fb = d.querySelector('.fb'); fb.hidden = false; fb.className = 'fb ' + (ok ? 'ok' : 'no');
+      fb.innerHTML = `<b>${ok ? 'Correct.' : 'Not quite.'}</b> Answer: ${md(x.answer, 1)}. ${md(x.explanation, 1)}`;
+      $('qScore').textContent = `${score} / ${quiz.length} correct` + (done === quiz.length ? ' — finished' : '');
+    };
+    if (x.type === 'mc') {
+      let ci = x.options.findIndex(o => norm(o) === norm(x.answer));
+      if (ci < 0 && /^[a-d][.)]?$/i.test(x.answer.trim())) ci = x.answer.trim().toLowerCase().charCodeAt(0) - 97;
+      if (ci < 0) ci = x.options.findIndex(o => norm(o).includes(norm(x.answer)) || norm(x.answer).includes(norm(o)));
+      const bs = d.querySelectorAll('.opt');
+      bs.forEach((b, k) => b.onclick = () => { if (d.dataset.done) return; b.classList.add(k === ci ? 'ok' : 'no'); if (bs[ci]) bs[ci].classList.add('ok'); fin(k === ci); });
+    } else {
+      const inp = d.querySelector('input'), go = () => {
+        const need = norm(x.answer).split(' ').filter(w => w.length > 2 || /\d/.test(w)), have = norm(inp.value);
+        fin(need.length ? need.filter(w => have.includes(w)).length / need.length >= .6 : have === norm(x.answer));
+      };
+      d.querySelector('.btn').onclick = go; inp.onkeydown = e => e.key === 'Enter' && go();
+    }
+    $('qBody').appendChild(d);
+  });
+}
+function quizText() { return `${S.subject} practice set\n\n` + quiz.map((x, i) => `${i + 1}. ${x.q}\n` + x.options.map((o, k) => `   ${String.fromCharCode(65 + k)}. ${o}`).join('\n') + `\n   Answer: ${x.answer}\n   ${x.explanation}\n`).join('\n'); }
+
+/* ---------- Sessions, theme, cache ---------- */
+let LS = 'tutor.sessions';
+const sessions = () => { try { return JSON.parse(localStorage.getItem(LS) || '[]'); } catch { return []; } };
+const store = a => { try { localStorage.setItem(LS, JSON.stringify(a.slice(0, 100))); } catch { toast('Browser storage is full, so this session wasn’t saved locally.'); } };
+function save() {
+  if (!S.msgs.length) return; S.sid ??= Date.now();
+  const a = sessions(), r = { id: S.sid, title: (S.topic || S.msgs[0].content).slice(0, 48), topic: S.topic || '', folder: S.folder || S.subject, subject: S.subject, msgs: S.msgs, ctxName: S.ctx.name, ctxText: S.ctx.text.slice(0, 20000), t: Date.now(), deck: S.deck.slides.length ? { ...S.deck, sel: null, hist: [], busy: -1, building: false } : null }, i = a.findIndex(x => x.id === S.sid);
+  i < 0 ? a.unshift(r) : a[i] = r; store(a); push(r); renderHist(); renderTopic();
+}
+const openF = new Set();
+function renderHist() {
+  const ul = $('hist'); ul.innerHTML = ''; const by = {};
+  sessions().forEach(s => (by[s.folder || s.subject || 'General'] ??= []).push(s));
+  Object.entries(by).forEach(([f, list]) => {
+    const fo = document.createElement('li'); fo.className = 'fold';
+    fo.innerHTML = `<details${openF.has(f) || list.some(s => s.id === S.sid) ? ' open' : ''}><summary>📁 ${esc(f)} · ${list.length}</summary><ul></ul></details>`;
+    fo.firstChild.ontoggle = e => e.target.open ? openF.add(f) : openF.delete(f);
+    const inner = fo.querySelector('ul');
+    list.forEach(s => {
+      const li = document.createElement('li'); li.className = s.id === S.sid ? 'on' : '';
+      li.innerHTML = `<button>${esc(s.title || 'Untitled')}</button><button aria-label="Delete session">×</button>`;
+      li.children[0].onclick = () => { S.sid = s.id; S.msgs = s.msgs; S.subject = s.subject; S.topic = s.topic || ''; S.folder = s.folder || ''; S.ctx = { text: s.ctxText || '', name: s.ctxName || '', image: '', imgName: '' }; S.deck = { ...newDeck(), ...(s.deck || {}) }; stopViz(); $('board').hidden = true; S.deck.slides.length ? openDeck() : closeDeck(); renderChat(); renderCtx(); renderSubjects(); renderHist(); renderTopic(); };
+      li.children[1].onclick = () => { store(sessions().filter(x => x.id !== s.id)); if (sb && S.uid) sb.from('sessions').delete().eq('id', s.id).then(() => { }); if (S.sid === s.id) newChat(); else renderHist(); };
+      inner.appendChild(li);
+    });
+    ul.appendChild(fo);
+  });
+}
+function setUser(e) {
+  S.email = e; LS = e ? 'tutor.sessions.' + e : 'tutor.sessions'; e ? localStorage.setItem('tutor.user', e) : localStorage.removeItem('tutor.user');
+  $('who').textContent = e ? 'Signed in as ' + e : ''; $('signOut').hidden = !e; $('gate').hidden = !!e; newChat();
+}
+function newChat() { S.topic = S.folder = ''; renderTopic(); stopSpeech(); S.sid = null; S.msgs = []; S.ctx = { text: '', name: '', image: '', imgName: '' }; S.deck = newDeck(); stopViz(); $('board').hidden = true; closeDeck(); renderChat(); renderCtx(); renderHist(); }
+function renderSubjects() {
+  $('subjects').innerHTML = SUBJECTS.map(s => `<button class="${s === S.subject ? 'on' : ''}">${s}</button>`).join('');
+  [...$('subjects').children].forEach(b => b.onclick = () => { S.subject = b.textContent; renderSubjects(); });
+}
+function cacheInfo() { }
+function setTheme(t) { document.documentElement.dataset.theme = t; localStorage.setItem('tutor.theme', t); }
+function autosize() { const i = $('input'); i.style.height = 'auto'; i.style.height = Math.min(i.scrollHeight, 160) + 'px'; }
+
+/* ---------- Whiteboard: student draws, Gemini watches, talks and draws back ---------- */
+const W = 1600, H = 1000, bg = $('cBg'), bx = bg.getContext('2d');
+const cu = $('cUser'), cx = cu.getContext('2d'), ca = $('cAI'), ax = ca.getContext('2d');
+let strokes = [], cur = null, tool = 'pen', idleT, bBusy = false, dirty = false, aiTimers = [], says = [];
+const bpos = e => { const r = cu.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+function seg(t, a, b) { cx.save(); cx.globalCompositeOperation = t === 'eraser' ? 'destination-out' : 'source-over'; cx.strokeStyle = '#23262b'; cx.lineWidth = t === 'eraser' ? 44 : 5; cx.lineCap = cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(...a); cx.lineTo(...b); cx.stroke(); cx.restore(); }
+function redraw() { cx.clearRect(0, 0, W, H); strokes.forEach(s => { if (s.pts.length === 1) seg(s.tool, s.pts[0], [s.pts[0][0] + .1, s.pts[0][1]]); for (let i = 1; i < s.pts.length; i++) seg(s.tool, s.pts[i - 1], s.pts[i]); }); }
+cu.addEventListener('pointerdown', e => { cu.setPointerCapture(e.pointerId); clearTimeout(idleT); stopViz(); cur = { tool, pts: [bpos(e)] }; strokes.push(cur); seg(tool, cur.pts[0], [cur.pts[0][0] + .1, cur.pts[0][1]]); });
+cu.addEventListener('pointermove', e => { if (!cur) return; const p0 = cur.pts[cur.pts.length - 1], p1 = bpos(e); cur.pts.push(p1); seg(cur.tool, p0, p1); });
+const endStroke = () => { if (!cur) return; cur = null; dirty = true; clearTimeout(idleT); if ($('bAuto').checked) { idleT = setTimeout(() => checkBoard(), 3500); $('bStatus').textContent = 'Watching… I’ll respond when you pause.'; } };
+cu.addEventListener('pointerup', endStroke); cu.addEventListener('pointercancel', endStroke);
+function snap() { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(bg, 0, 0); x.drawImage(cu, 0, 0); return c.toDataURL('image/jpeg', .85); }
+async function boardCall(img) {
+  const sys = `You are a friendly high-school ${S.subject} tutor watching a student work on a whiteboard. ${S.mode === 'tutor' ? 'Do not give the final answer: say what they did correctly, point to the first mistake or the next small step, and give one hint.' : 'Explain the next steps clearly.'} The background may be a slide or image the student pasted. Speak to the student, starting with something like "I see what you've done" and describe only what you actually see. Keep "say" under 70 words, in plain spoken sentences with no LaTeX. Also draw your own annotations on the board using a ${W}x${H} grid (x right, y down): circle or underline parts of their work, and write short hints or next steps in the empty space beside or below it. Never cover their work. Return ONLY JSON: {"say":"...","draw":[{"t":"text","x":0,"y":0,"s":26,"text":"..."},{"t":"line","x1":0,"y1":0,"x2":0,"y2":0},{"t":"arrow","x1":0,"y1":0,"x2":0,"y2":0},{"t":"circle","x":0,"y":0,"r":0},{"t":"rect","x":0,"y":0,"w":0,"h":0}]} with at most 12 draw items. If the board is empty or unreadable, say so kindly and return an empty draw list.` + (S.ctx.text ? `\n\nStudy material:\n---\n${S.ctx.text.slice(0, LIMIT.gemini)}\n---` : '') + (says.length ? `\n\nYour earlier comments on this board: ${says.slice(-3).join(' | ')}` : '');
+  const res = await gFetch('generateContent', { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ inline_data: { mime_type: 'image/jpeg', data: img.split(',')[1] } }, { text: 'Here is my whiteboard right now.' }] }], generationConfig: { responseMimeType: 'application/json', temperature: .4, maxOutputTokens: 4096, thinkingConfig: { thinkingBudget: 0 } } });
+  const j = await res.json(), t = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+  try { return JSON.parse(t); } catch { try { return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch { return { say: 'I couldn’t read that. Try writing a little larger and I’ll look again.', draw: [] }; } }
+}
+let bgImg = null, sketchBak = null;
+const IMAGE_MODELS = ['gemini-2.5-flash-image', 'gemini-2.0-flash-preview-image-generation'];
+function setBg(im) { bgImg = im; bx.clearRect(0, 0, W, H); if (im) { const k = Math.min(W / im.width, H / im.height), w = im.width * k, h = im.height * k; bx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); } dirty = true; }
+function setBgUrl(u) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => { setBg(im); res(); }; im.onerror = () => rej(new Error('Couldn’t load that image.')); im.src = u; }); }
+async function setBgFile(f) { try { await setBgUrl(await shrink(f)); toast('Slide placed on the board. Draw on it, then tap Check my work.'); } catch (e) { toast(e.message); } }
+function cleanSvg(t) {
+  const m = t.match(/<svg[\s\S]*<\/svg>/i); if (!m) throw new Error('The model didn’t return a diagram. Try again.');
+  let v = m[0].replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '');
+  return /xmlns=/.test(v) ? v : v.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+}
+async function makeVisual(kind) {
+  if (bBusy) return; const topic = $('bPrompt').value.trim();
+  if (!strokes.length && !topic && !bgImg) return toast('Draw an idea, paste a slide, or type what you want first.');
+  bBusy = true; $('bStatus').textContent = kind === 'svg' ? 'Drawing your diagram…' : 'Generating image…';
+  try {
+    const img = { inline_data: { mime_type: 'image/jpeg', data: snap().split(',')[1] } };
+    const ask = `${topic ? 'Request: ' + topic + '. ' : ''}The attached picture is my rough sketch or slide for a high-school ${S.subject} lesson. `;
+    let url;
+    if (kind === 'svg') {
+      const r = await gFetch('generateContent', { systemInstruction: { parts: [{ text: 'You make clean educational diagrams. Reply with ONLY one <svg> element: viewBox="0 0 1600 1000", white background, bold readable labels (font-size 28 or more), flat colors, no scripts, no external images.' }] }, contents: [{ role: 'user', parts: [img, { text: ask + 'Redraw it as a clear, correctly labeled diagram.' }] }], generationConfig: { temperature: .4, maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: 0 } } });
+      const j = await r.json(); url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cleanSvg((j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('')));
+    } else {
+      const r = await gFetch('generateContent', { contents: [{ role: 'user', parts: [img, { text: ask + 'Turn it into a clean, colorful educational illustration. Keep any text minimal and spelled correctly.' }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } }, IMAGE_MODELS);
+      const j = await r.json(), d = (j.candidates?.[0]?.content?.parts || []).map(p => p.inlineData || p.inline_data).find(Boolean);
+      if (!d) throw new Error('No image came back. Try describing what you want in the box.');
+      url = `data:${d.mimeType || d.mime_type};base64,${d.data}`;
+    }
+    await setBgUrl(url); if (strokes.length) { sketchBak = strokes; strokes = []; redraw(); }
+    toast('Done. Undo brings your sketch back.');
+  } catch (e) { toast(e.message, 9000); }
+  finally { bBusy = false; $('bStatus').textContent = 'Draw your work. I’ll watch and respond.'; }
+}
+function drawAI(d) {
+  const n = v => +v || 0; ax.save(); ax.strokeStyle = ax.fillStyle = '#d9480f'; ax.lineWidth = 6; ax.lineCap = 'round'; ax.beginPath();
+  if (d.t === 'text') { const s = Math.min(80, Math.max(28, n(d.s) || 40)); ax.font = `500 ${s}px Inter, sans-serif`; String(d.text || '').split('\n').forEach((l, i) => ax.fillText(l, n(d.x), n(d.y) + i * s * 1.25)); }
+  else if (d.t === 'circle') { ax.arc(n(d.x), n(d.y), Math.max(4, n(d.r)), 0, 7); ax.stroke(); }
+  else if (d.t === 'rect') ax.strokeRect(n(d.x), n(d.y), n(d.w), n(d.h));
+  else if (d.t === 'line' || d.t === 'arrow') {
+    ax.moveTo(n(d.x1), n(d.y1)); ax.lineTo(n(d.x2), n(d.y2));
+    if (d.t === 'arrow') { const a = Math.atan2(n(d.y2) - n(d.y1), n(d.x2) - n(d.x1)); [.5, -.5].forEach(k => { ax.moveTo(n(d.x2), n(d.y2)); ax.lineTo(n(d.x2) + 18 * Math.cos(a + Math.PI + k), n(d.y2) + 18 * Math.sin(a + Math.PI + k)); }); }
+    ax.stroke();
+  }
+  ax.restore();
+}
+function showBoard(r) {
+  aiTimers.forEach(clearTimeout); aiTimers = []; ax.clearRect(0, 0, W, H);
+  const say = String(r.say || '').trim(); if (say) { says.push(say); typer($('bSay')).done(say); } else $('bSay').innerHTML = '';
+  if (say) { if (!S.msgs.length) $('chat').innerHTML = ''; S.msgs.push({ role: 'user', content: '(I drew on the whiteboard.)' }, { role: 'assistant', content: say }); addMsg('user', '(I drew on the whiteboard.)'); addMsg('assistant', say); save(); }
+  (Array.isArray(r.draw) ? r.draw : []).slice(0, 12).forEach((d, i) => aiTimers.push(setTimeout(() => drawAI(d), 300 + i * 450)));
+  if ($('bVoice').checked && say) speak(say);
+}
+async function checkBoard(manual) {
+  clearTimeout(idleT);
+  if ($('board').hidden || (!manual && !dirty)) return;
+  if (bBusy || S.busy) { idleT = setTimeout(() => checkBoard(manual), 2000); return; }
+  if (!strokes.length) return toast('Draw something on the board first.');
+  bBusy = true; dirty = false; $('bStatus').textContent = 'Looking at your work…';
+  try { if (S.model !== 'gemini') switchModel('gemini'); showBoard(await boardCall(snap())); }
+  catch (e) { toast(e.message, 8000); }
+  finally { bBusy = false; $('bStatus').textContent = 'Draw your work. I’ll watch and respond.'; if (dirty && $('bAuto').checked) idleT = setTimeout(() => checkBoard(), 3500); }
+}
+$('bClose').onclick = () => { $('board').hidden = true; clearTimeout(idleT); stopViz(); };
+$('tPen').onclick = () => { tool = 'pen'; $('tPen').classList.add('on'); $('tEraser').classList.remove('on'); };
+$('tEraser').onclick = () => { tool = 'eraser'; $('tEraser').classList.add('on'); $('tPen').classList.remove('on'); };
+$('bUndo').onclick = () => { if (!strokes.length && sketchBak) { strokes = sketchBak; sketchBak = null; } else strokes.pop(); redraw(); dirty = true; };
+$('bClear').onclick = () => { setBg(null); strokes = []; redraw(); aiTimers.forEach(clearTimeout); ax.clearRect(0, 0, W, H); $('bSay').innerHTML = ''; says = []; dirty = false; stopViz(); };
+$('bCheck').onclick = () => checkBoard(true);
+$('bSvg').onclick = () => makeVisual('svg'); $('bImg').onclick = () => makeVisual('img'); $('bBig').onclick = () => $('board').classList.toggle('big');
+$('think').onchange = e => S.think = e.target.checked;
+
+/* ---------- Shared helpers: chat log, JSON parsing, voice narration ---------- */
+let narrId = 0, vz = 0, vzPlaying = false, lastViz = null;
+function logUser(t) { if (!S.msgs.length) $('chat').innerHTML = ''; S.msgs.push({ role: 'user', content: t }); addMsg('user', t); }
+function logBot(t) { if (!S.msgs.length) $('chat').innerHTML = ''; S.msgs.push({ role: 'assistant', content: t }); addMsg('assistant', t); save(); }
+function jparse(raw) {
+  const a = raw.indexOf('{'), b = raw.lastIndexOf('}'); if (a < 0 || b < a) return null;
+  try { return JSON.parse(raw.slice(a, b + 1).replace(/,\s*([\]}])/g, '$1')); } catch { return null; }
+}
+const spoken = t => String(t).replace(/```[\s\S]*?```/g, ' ').replace(/\$+([^$]*)\$+/g, '$1').replace(/[*_`#>|]/g, '');
+/* Speaks one passage and resolves when it ends (or is cancelled). With voice off it just waits a reading-time so the pacing stays the same. */
+function narrate(t, on = true) {
+  const my = ++narrId;
+  return new Promise(res => {
+    if (!t) return res();
+    if (!on) return void setTimeout(res, Math.min(7000, 1200 + t.length * 45));
+    audio('on', 'Explaining…'); speakText(t).then(ok => { if (ok && my === narrId) audio('', ''); res(); });
+  });
+}
+
+/* ---------- Visualize: the whiteboard opens, lays an idea out step by step and explains it aloud ---------- */
+const VIZ_SYS = () => `You are a friendly high-school ${S.subject} tutor explaining an idea on a whiteboard. Reply with ONLY JSON: {"title":"3 to 6 word title","layout":"flow"|"map"|"steps","intro":"one spoken sentence introducing the idea","nodes":[{"title":"1 to 4 words","detail":"under 12 words, plain text","say":"1 or 2 spoken sentences explaining this part"}],"outro":"one spoken sentence recap"}. Use "flow" for processes and cycles, "map" for one main idea with parts, "steps" for solving a problem or ordered reasoning. Give 3 to 6 nodes. Write math as plain text like x = 6 / 2 = 3, never LaTeX. Spoken text must be plain sentences with no symbols or markdown.`;
+function normViz(raw) {
+  const j = jparse(raw), bad = 'I couldn’t lay that out. Try again, or name the topic.';
+  if (!j || !Array.isArray(j.nodes)) throw new Error(bad);
+  const nodes = j.nodes.map(x => ({ title: String(x?.title || '').slice(0, 40), detail: String(x?.detail || '').slice(0, 110), say: String(x?.say || '').slice(0, 320) })).filter(x => x.title).slice(0, 6);
+  if (nodes.length < 2) throw new Error(bad);
+  return { title: String(j.title || '').slice(0, 48) || S.subject, layout: ['flow', 'map', 'steps'].includes(j.layout) ? j.layout : 'flow', intro: String(j.intro || '').slice(0, 320), nodes, outro: String(j.outro || '').slice(0, 320) };
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+function wrapT(c, text, maxW) {
+  const out = []; let cur = '';
+  for (const w of String(text).split(/\s+/).filter(Boolean)) { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }
+  if (cur) out.push(cur); return out;
+}
+function fitText(c, text, w, h, fs0, wt) {
+  h = Math.max(h, 24);
+  for (let fs = fs0; fs >= 18; fs -= 2) { c.font = `${wt} ${fs}px Inter, sans-serif`; const ls = wrapT(c, text, w); if (ls.length * fs * 1.28 <= h) return { ls, fs }; }
+  c.font = `${wt} 18px Inter, sans-serif`; return { ls: wrapT(c, text, w).slice(0, Math.max(1, Math.floor(h / 23))), fs: 18 };
+}
+/* Positions every box on the 1600x1000 board. links[i] is the arrow that leads into node i (or null). */
+function layoutViz(sp) {
+  const n = sp.nodes.length, boxes = [], links = []; let center = null;
+  if (sp.layout === 'steps') {
+    const gap = 16, h = Math.min(150, (780 - (n - 1) * gap) / n);
+    for (let i = 0; i < n; i++) { boxes.push({ x: 120, y: 190 + i * (h + gap), w: 1360, h }); links.push(null); }
+  } else if (sp.layout === 'map') {
+    center = { x: 600, y: 490, w: 400, h: 150 };
+    for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n, cx = 800 + 560 * Math.cos(a), cy = 565 + 300 * Math.sin(a); boxes.push({ x: cx - 185, y: cy - 85, w: 370, h: 170 }); links.push([center, boxes[i]]); }
+  } else {
+    const cols = n <= 4 ? n : 3, rows = Math.ceil(n / cols), gx = 80, gy = 100, w = (1440 - (cols - 1) * gx) / cols, h = Math.min(300, (720 - (rows - 1) * gy) / rows), top = 190 + (760 - (rows * h + (rows - 1) * gy)) / 2;
+    for (let i = 0; i < n; i++) { const r = Math.floor(i / cols); let c = i % cols; if (r % 2) c = cols - 1 - c; boxes.push({ x: 80 + c * (w + gx), y: top + r * (h + gy), w, h }); links.push(i ? [boxes[i - 1], boxes[i]] : null); }
+  }
+  return { boxes, links, center };
+}
+function edge(b, to) {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, dx = to.x + to.w / 2 - cx, dy = to.y + to.h / 2 - cy;
+  const k = Math.min(dx ? b.w / 2 / Math.abs(dx) : 1e9, dy ? b.h / 2 / Math.abs(dy) : 1e9); return [cx + dx * k, cy + dy * k];
+}
+function drawArrow(c, A, B, al) {
+  const [x1, y1] = edge(A, B), [x2, y2] = edge(B, A), a = Math.atan2(y2 - y1, x2 - x1);
+  c.save(); c.globalAlpha = al; c.strokeStyle = c.fillStyle = '#2f6b66'; c.lineWidth = 6; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - 14 * Math.cos(a), y2 - 14 * Math.sin(a)); c.stroke();
+  c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - 26 * Math.cos(a - .45), y2 - 26 * Math.sin(a - .45)); c.lineTo(x2 - 26 * Math.cos(a + .45), y2 - 26 * Math.sin(a + .45)); c.closePath(); c.fill(); c.restore();
+}
+function drawNode(c, b, n, o = {}) {
+  const pad = 24, left = o.left, tx = left ? b.x + 130 : b.x + b.w / 2, w = b.w - pad * 2 - (left ? 110 : 0);
+  c.save(); c.globalAlpha = o.al ?? 1; c.fillStyle = o.fill || '#f1f7f6'; c.strokeStyle = '#2f6b66'; c.lineWidth = 5; rr(c, b.x, b.y, b.w, b.h, 22); c.fill(); c.stroke();
+  c.textAlign = left ? 'left' : 'center'; c.textBaseline = 'top';
+  const T = fitText(c, n.title, w, n.detail ? (b.h - pad * 2) * .42 : b.h - pad * 2, 42, 600);
+  const D = n.detail ? fitText(c, n.detail, w, b.h - pad * 2 - T.ls.length * T.fs * 1.28 - 8, 30, 400) : { ls: [], fs: 0 };
+  let y = b.y + (b.h - (T.ls.length * T.fs * 1.28 + (D.ls.length ? 8 + D.ls.length * D.fs * 1.28 : 0))) / 2;
+  c.fillStyle = o.ink || '#1d2024'; c.font = `600 ${T.fs}px Inter, sans-serif`; T.ls.forEach(l => { c.fillText(l, tx, y); y += T.fs * 1.28; });
+  if (D.ls.length) { y += 8; c.fillStyle = o.ink2 || '#4a5058'; c.font = `400 ${D.fs}px Inter, sans-serif`; D.ls.forEach(l => { c.fillText(l, tx, y); y += D.fs * 1.28; }); }
+  if (o.num) { const bx0 = left ? b.x + 62 : b.x + 8, by0 = left ? b.y + b.h / 2 : b.y + 8; c.fillStyle = '#2f6b66'; c.beginPath(); c.arc(bx0, by0, left ? 32 : 24, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '600 28px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(o.num), bx0, by0 + 2); }
+  c.restore();
+}
+function drawTitle(c, t, al) {
+  c.save(); c.globalAlpha = al; c.fillStyle = '#1d2024'; c.font = '600 56px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(t, 800, 105, 1400);
+  const w = Math.min(1400, c.measureText(t).width); c.fillStyle = '#2f6b66'; c.fillRect(800 - w / 2, 128, w, 6); c.restore();
+}
+/* Runs fn(0..1) over ms; never leaves a half-drawn frame behind when cancelled or when the tab is hidden. */
+const anim = (ms, fn, my) => new Promise(res => {
+  const t0 = performance.now(); let fin = false;
+  const finish = draw => { if (fin) return; fin = true; if (draw) fn(1); res(); };
+  setTimeout(() => finish(my === vz), ms + 250);
+  const step = t => { if (fin) return; if (my !== vz) return finish(false); const k = Math.min(1, (t - t0) / ms); fn(k); k < 1 ? requestAnimationFrame(step) : finish(true); };
+  requestAnimationFrame(step);
+});
+function openBoard() { closeDeck(); $('board').hidden = false; document.body.classList.add('collapsed'); }
+function resetBoard() { setBg(null); strokes = []; sketchBak = null; redraw(); aiTimers.forEach(clearTimeout); ax.clearRect(0, 0, W, H); $('bSay').innerHTML = ''; says = []; dirty = false; }
+function stopViz() {
+  vz++; narrId++; stopSpeech(); audio('', '');
+  if (vzPlaying) { vzPlaying = false; bBusy = false; $('bStatus').textContent = 'Draw your work. I’ll watch and respond.'; }
+}
+async function playViz(sp, my) {
+  vzPlaying = true; bBusy = true;
+  const L = layoutViz(sp), on = () => $('bVoice').checked, live = () => my === vz;
+  const step = async draw => { const base = bx.getImageData(0, 0, W, H); await anim(450, k => { bx.putImageData(base, 0, 0); draw(k); }, my); };
+  try {
+    try { await document.fonts.load('600 40px Inter'); await document.fonts.load('400 30px Inter'); } catch { }
+    $('bStatus').textContent = 'Explaining…';
+    await step(k => { if (L.center) drawNode(bx, L.center, { title: sp.title, detail: '' }, { al: k, fill: '#2f6b66', ink: '#fff' }); else drawTitle(bx, sp.title, k); });
+    if (live() && sp.intro) await narrate(sp.intro, on());
+    for (let i = 0; i < sp.nodes.length && live(); i++) {
+      await step(k => { if (L.links[i]) drawArrow(bx, L.links[i][0], L.links[i][1], k); drawNode(bx, L.boxes[i], sp.nodes[i], { al: k, left: sp.layout === 'steps', num: sp.layout === 'map' ? 0 : i + 1 }); });
+      if (live()) await narrate(sp.nodes[i].say, on());
+    }
+    if (live() && sp.outro) await narrate(sp.outro, on());
+  } finally {
+    if (live()) { vzPlaying = false; bBusy = false; audio('', ''); $('bStatus').textContent = 'Draw on the board to try it yourself, or ask me about any part.'; }
+  }
+}
+async function visualize(t) {
+  if (S.busy || bBusy) return toast('One moment…');
+  t = (t || '').trim(); const hist = S.msgs.slice(-4).map(m => m.content).join('\n').slice(-1500);
+  if (!t && !hist && !S.ctx.text && !S.ctx.image) return toast('Ask a question or add material first, then tap Visualize.');
+  const my = ++vz; narrId++; stopSpeech(); vzPlaying = false;
+  openBoard(); resetBoard(); S.busy = bBusy = true; $('bStatus').textContent = 'Planning the layout…';
+  let sp;
+  try {
+    sp = normViz(await generate([{ role: 'user', content: `Request: ${t || 'Explain the topic we are discussing.'}\n${hist ? '\nRecent conversation:\n' + hist : ''}${S.ctx.text ? '\nStudy material:\n"""' + S.ctx.text.slice(0, 5000) + '"""' : ''}` }], { sys: VIZ_SYS(), quiz: true, max: 900 }));
+  } catch (e) { toast(e.message, 9000); $('bStatus').textContent = 'Draw your work. I’ll watch and respond.'; return; }
+  finally { S.busy = bBusy = false; }
+  if (my !== vz) return;
+  lastViz = sp; logBot(`**${sp.title}.** ` + [sp.intro, ...sp.nodes.map(n => n.say), sp.outro].filter(Boolean).join(' '));
+  await playViz(sp, my);
+}
+$('bViz').onclick = () => { const t = $('bPrompt').value.trim(); $('bPrompt').value = ''; visualize(t); };
+$('bReplay').onclick = () => { if (!lastViz) return toast('Tap Visualize first.'); if (bBusy) return; const my = ++vz; narrId++; stopSpeech(); resetBoard(); playViz(lastViz, my); };
+
+/* ---------- Slides: built live from what the student says or shares, edited by highlighting ---------- */
+const LAY = ['title', 'bullets', 'steps', 'compare', 'big', 'example', 'check'];
+const THEMES = { teal: '#2f6b66', blue: '#2457a6', purple: '#6b3fa0', orange: '#c2501a', green: '#2e7d4f', red: '#b4442f' };
+const SLIDE_RE = /\b(slides?|slideshow|presentation|powerpoint|pptx|keynote)\b/;
+const SLIDE_FMT = '{"layout":"title"|"bullets"|"steps"|"compare"|"big","title":"short title","sub":"subtitle, or the key statement for title and big slides","emoji":"one fitting emoji","items":["..."],"h1":"left heading (compare only)","h2":"right heading (compare only)","items2":["..."],"notes":"1 or 2 plain sentences the presenter would say"}';
+const SLIDE_RULES = 'Layouts: "title" (title, sub, emoji), "bullets" (title, 2 to 4 items under 12 words), "steps" (title, 3 to 5 items written "Name: short detail", for processes), "compare" (title, h1, items, h2, items2), "big" (title as a small label, sub as one key idea or formula), "example" (title, sub = the problem, items = 3 to 5 worked steps written "Step: detail", h2 = the final answer), "check" (title, sub = a question for the student, items = 0 to 4 answer options, h2 = the correct answer plus a few words of why). Keep all text short and concrete. Write math in LaTeX inside $...$. Leave out fields a layout does not use.';
+const DECK_SYS = () => `You design slide decks that actually teach a high-school ${S.subject} student${S.topic ? ' (topic: ' + S.topic + ')' : ''}. Reply with ONLY a JSON array of slide objects in presentation order, each shaped like ${SLIDE_FMT}. ${SLIDE_RULES} Structure: slide 1 "title"; then a "big" hook that says why this matters or states the core idea; then concept slides, each teaching exactly ONE idea with a concrete example or number; then one "example" slide with a fully worked problem; then one "check" slide; the last slide is a "bullets" recap of 3 takeaways. Never use the same layout twice in a row. Every fact must come from the material if any was given, otherwise be correct textbook content. Each slide's "notes" must be 2 or 3 spoken sentences that explain the idea like a teacher, not read the slide aloud. Choose one fitting emoji per title slide.`;
+const EDIT_SYS = () => `You edit a slide deck for a high-school ${S.subject} student. Reply with ONLY JSON: {"say":"one short sentence saying what you changed","ops":[...]}. Each op is one of {"op":"replace","i":0,"slide":{...}}, {"op":"add","after":0,"slide":{...}} (after -1 adds at the start), {"op":"delete","i":0}, {"op":"move","i":0,"to":1}, {"op":"theme","value":"teal|blue|purple|orange|green|red"}. Indexes start at 0. A slide object is shaped like ${SLIDE_FMT}. ${SLIDE_RULES} Change only what the request needs and leave everything else alone. When the student highlighted some text, change only that text and keep the rest of its slide the same.`;
+function newDeck() { return { title: '', slides: [], cur: 0, sel: null, theme: 'teal', hist: [], busy: -1, building: false, total: 0 }; }
+function normSlide(x) {
+  if (!x || typeof x !== 'object') return null;
+  const a = v => (Array.isArray(v) ? v : []).map(String).filter(Boolean).slice(0, 6), t = (v, n) => String(v || '').slice(0, n);
+  const s = { layout: LAY.includes(x.layout) ? x.layout : 'bullets', title: t(x.title, 90), sub: t(x.sub, 220), emoji: [...t(x.emoji, 12)].slice(0, 4).join(''), items: a(x.items), h1: t(x.h1, 40), h2: t(x.h2, 40), items2: a(x.items2), notes: t(x.notes, 400) };
+  return s.title || s.sub || s.items.length ? s : null;
+}
+function slideHtml(s) {
+  const m = x => md(String(x), 1), li = (a, f) => a.map((x, k) => `<li data-f="${f}.${k}">${m(x)}</li>`).join('');
+  const em = s.emoji ? `<span class="em" data-f="emoji">${esc(s.emoji)}</span>` : '';
+  const hd = `<div class="hd"><h1 data-f="title">${m(s.title)}</h1>${em}</div>`;
+  if (s.layout === 'title') return `<div class="sl title">${s.emoji ? `<div class="em" data-f="emoji">${esc(s.emoji)}</div>` : ''}<h1 data-f="title">${m(s.title)}</h1>${s.sub ? `<p data-f="sub">${m(s.sub)}</p>` : ''}</div>`;
+  if (s.layout === 'big') return `<div class="sl big"><div class="lab" data-f="title">${m(s.title)}</div><div class="bigtxt" data-f="sub">${m(s.sub || s.title)}</div>${s.items[0] ? `<div class="cap" data-f="items.0">${m(s.items[0])}</div>` : ''}</div>`;
+  if (s.layout === 'example') return `<div class="sl example">${hd}${s.sub ? `<div class="prob" data-f="sub">${m(s.sub)}</div>` : ''}<ol class="wk">${s.items.map((x, k) => { const c = x.indexOf(':'); return `<li data-f="items.${k}">${c > 0 ? `<span><b>${m(x.slice(0, c))}</b> ${m(x.slice(c + 1).trim())}</span>` : m(x)}</li>`; }).join('')}</ol>${s.h2 ? `<div class="ans" data-f="h2">✔ ${m(s.h2)}</div>` : ''}</div>`;
+  if (s.layout === 'check') return `<div class="sl check"><div class="lab" data-f="title">${m(s.title || 'Check yourself')}</div><div class="bigtxt q" data-f="sub">${m(s.sub)}</div>${s.items.length ? `<div class="opts">${s.items.map((x, k) => `<div data-f="items.${k}"><i>${'ABCD'[k] || ''}</i>${m(x)}</div>`).join('')}</div>` : ''}${s.h2 ? `<div class="reveal">Answer: <span class="sp" tabindex="0" data-f="h2">${m(s.h2)}</span></div>` : ''}</div>`;
+  if (s.layout === 'steps') return `<div class="sl steps">${hd}<div class="flow">${s.items.map((x, k) => { const c = x.indexOf(':'); return `<div class="st" data-f="items.${k}">${c > 0 ? `<b>${m(x.slice(0, c))}</b>${m(x.slice(c + 1).trim())}` : m(x)}</div>`; }).join('')}</div></div>`;
+  if (s.layout === 'compare') return `<div class="sl compare">${hd}<div class="cmp"><div><h2 data-f="h1">${m(s.h1)}</h2><ul>${li(s.items, 'items')}</ul></div><div><h2 data-f="h2">${m(s.h2)}</h2><ul>${li(s.items2, 'items2')}</ul></div></div></div>`;
+  return `<div class="sl bullets">${hd}<ul>${li(s.items, 'items')}</ul>${s.sub ? `<p data-f="sub">${m(s.sub)}</p>` : ''}</div>`;
+}
+const dkStatus = t => $('dkStatus').textContent = t;
+let stageKey = '';
+function renderDeck() {
+  const d = S.deck, n = d.slides.length; d.cur = Math.max(0, Math.min(d.cur, n - 1));
+  $('deck').style.setProperty('--sa', THEMES[d.theme] || THEMES.teal);
+  $('rail').innerHTML = d.slides.map((s, i) => `<div class="th${i === d.cur ? ' on' : ''}" data-i="${i}">${slideHtml(s)}<span class="n">${i + 1}</span></div>`).join('') + (d.building && n < d.total ? '<div class="th ghost"></div>' : '');
+  const s = d.slides[d.cur], key = d.cur + '|' + JSON.stringify(s || '');
+  if (key !== stageKey) { stageKey = key; $('stage').innerHTML = s ? slideHtml(s) : '<div class="sl title"><div class="em">🎬</div><h1>Slides appear here as I write them</h1><p>Say what the deck is about, or drop in a PDF.</p></div>'; }
+  $('stage').classList.toggle('busy', d.busy >= 0 && d.busy === d.cur);
+  $('dkPos').textContent = n ? `${d.cur + 1} / ${n}` : '';
+  $('dkNotes').textContent = s?.notes ? '🗣 ' + s.notes : '';
+  $('dkUndo').disabled = !d.hist.length;
+  $('dkIn').placeholder = d.sel ? 'What should change about the highlighted text?' : n ? 'Ask for a change, e.g. add a slide on…, make this simpler' : 'e.g. Make 6 slides on photosynthesis, or drop in a PDF';
+}
+function openDeck() { stopViz(); $('board').hidden = true; $('deck').hidden = false; document.body.classList.add('collapsed'); renderDeck(); }
+function closeDeck() { $('deck').hidden = true; narrId++; stopSpeech(); if (!S.deck.slides.length) dkStatus('Say what the deck is about, or drop in a PDF.'); }
+function setSel(s) {
+  const d = S.deck; d.sel = s ? { ...s, i: d.cur } : null;
+  try { window.CSS?.highlights?.delete('pick'); if (s?.range && window.Highlight) CSS.highlights.set('pick', new Highlight(s.range)); } catch { }
+  $('stage').querySelectorAll('.picked').forEach(x => x.classList.remove('picked')); if (s?.el) s.el.classList.add('picked');
+  $('dkSel').hidden = !s; if (s) { $('dkSelTxt').textContent = `Slide ${d.cur + 1}: “${s.text.slice(0, 60)}${s.text.length > 60 ? '…' : ''}”`; $('dkIn').focus(); }
+  $('dkIn').placeholder = s ? 'What should change about the highlighted text?' : d.slides.length ? 'Ask for a change, e.g. add a slide on…, make this simpler' : 'e.g. Make 6 slides on photosynthesis, or drop in a PDF';
+}
+const deckSnap = () => { const d = S.deck; d.hist.push(JSON.stringify({ title: d.title, slides: d.slides, theme: d.theme })); if (d.hist.length > 15) d.hist.shift(); };
+function readNotes() { const d = S.deck; if ($('dkVoice').checked) narrate(d.slides[d.cur]?.notes, true); else { narrId++; stopSpeech(); } }
+function nav(dir) { const d = S.deck, k = Math.max(0, Math.min(d.slides.length - 1, d.cur + dir)); if (k === d.cur) return; d.cur = k; setSel(null); renderDeck(); readNotes(); }
+async function buildDeck(text) {
+  const d = S.deck, mat = S.ctx.text.slice(0, 12000);
+  if (!text && !mat && !S.ctx.image) { openDeck(); return toast('Tell me the topic, or drop in a PDF first.'); }
+  const N = Math.max(3, Math.min(12, +(text.match(/(\d{1,2})[\s-]*slides?\b/i) || [])[1] || (mat.length > 6000 ? 9 : 7)));
+  deckSnap(); Object.assign(d, { slides: [], cur: 0, sel: null, building: true, total: N, busy: -1 }); S.busy = true; setSel(null); openDeck(); dkStatus('Reading your material…');
+  let n = 0;
+  try {
+    const raw = await generate([{ role: 'user', content: `Make a deck of exactly ${N} slides.\nRequest: ${text || 'Summarize the study material.'}${mat ? `\n\nMaterial:\n"""${mat}"""` : ''}${S.ctx.image && !mat ? '\n(The attached image is the source material.)' : ''}` }],
+      { sys: DECK_SYS(), quiz: true, gem: true, max: 1500, onTok: a => { const ss = objs(a).map(normSlide).filter(Boolean).slice(0, N); if (ss.length > n) { n = ss.length; d.slides = ss; d.cur = n - 1; renderDeck(); dkStatus(`Writing slide ${Math.min(n + 1, N)} of ${N}…`); } } });
+    const ss = objs(raw).map(normSlide).filter(Boolean).slice(0, N);
+    if (!ss.length) throw new Error('I couldn’t build slides from that. Try naming the topic or adding more detail.');
+    d.slides = ss; d.title = ss[0].title; d.cur = 0;
+    const msg = `Built “${d.title}” with ${ss.length} slides. Click any text or highlight a phrase, then tell me what to change.`; dkStatus(msg); logBot(msg);
+  } catch (e) { if (!n) d.hist.pop(); toast(e.message, 8000); dkStatus(e.message); }
+  finally { d.building = false; S.busy = false; renderDeck(); }
+}
+function applyOps(d, ops) {
+  let ch = [];
+  for (const o of ops) {
+    const n = d.slides.length, ok = i => Number.isInteger(i) && i >= 0 && i < n;
+    if (o.op === 'replace' && ok(o.i)) { const s = normSlide(o.slide); if (s) { d.slides[o.i] = s; ch.push(o.i); } }
+    else if (o.op === 'add') { const s = normSlide(o.slide); if (s) { const at = Math.max(-1, Math.min(n - 1, Number.isInteger(o.after) ? o.after : n - 1)) + 1; d.slides.splice(at, 0, s); ch = ch.map(x => x >= at ? x + 1 : x); ch.push(at); } }
+    else if (o.op === 'delete' && n > 1 && ok(o.i)) { d.slides.splice(o.i, 1); ch = ch.filter(x => x !== o.i).map(x => x > o.i ? x - 1 : x); }
+    else if (o.op === 'move' && ok(o.i) && Number.isInteger(o.to)) { const [s] = d.slides.splice(o.i, 1), to = Math.max(0, Math.min(d.slides.length, o.to)); d.slides.splice(to, 0, s); ch = [to]; }
+    else if (o.op === 'theme' && THEMES[o.value]) d.theme = o.value;
+  }
+  return ch;
+}
+async function editDeck(t) {
+  const d = S.deck, sel = d.sel, idx = sel ? sel.i : d.cur, mat = S.ctx.text.slice(0, 6000), before = JSON.stringify([d.slides, d.theme]);
+  const slim = s => Object.fromEntries(Object.entries(s).filter(([, v]) => v && (!Array.isArray(v) || v.length)));
+  deckSnap(); S.busy = true; d.busy = idx; renderDeck(); dkStatus(`Working on slide ${idx + 1}…`);
+  try {
+    const raw = await generate([{ role: 'user', content: `Current deck (0-based indexes):\n${JSON.stringify(d.slides.map((s, i) => ({ i, ...slim(s) })))}\n\n` + (sel ? `The student highlighted “${sel.text}” on slide ${sel.i + 1}${sel.f ? ` (field ${sel.f})` : ''} and wants that part changed.` : `The student is looking at slide ${idx + 1}.`) + `\nRequest: ${t}` + (mat ? `\n\nStudy material you may use:\n"""${mat}"""` : '') }], { sys: EDIT_SYS(), quiz: true, max: 900 });
+    const j = jparse(raw), bad = 'I couldn’t work out that change. Try rephrasing, or highlight the part you want changed.';
+    if (!j || !Array.isArray(j.ops) || !j.ops.length) throw new Error(bad);
+    const ch = applyOps(d, j.ops); if (JSON.stringify([d.slides, d.theme]) === before) throw new Error(bad);
+    if (ch.length) d.cur = ch[0]; d.title = d.slides[0]?.title || d.title; setSel(null);
+    const say = String(j.say || 'Done.').slice(0, 220); dkStatus(say); logBot(say); if ($('dkVoice').checked) narrate(say, true);
+  } catch (e) { d.hist.pop(); toast(e.message, 8000); dkStatus(e.message); }
+  finally { d.busy = -1; S.busy = false; renderDeck(); }
+}
+async function slideCmd(t) {
+  if (S.busy) return toast('One moment…');
+  const d = S.deck, low = t.toLowerCase(); openDeck();
+  const fresh = !d.slides.length || /\b(start over|new (deck|slideshow|presentation))\b/.test(low) || (!d.sel && /\b(make|create|build|generate|write)\b.{0,25}\b(slideshow|presentation|deck|slides)\b.{0,50}\b(about|on|from|for|covering)\b/.test(low));
+  return fresh ? buildDeck(t) : editDeck(t);
+}
+/* A PDF, screenshot or notes dropped in while the slide panel is open and empty starts the deck by itself. */
+function ctxAdded() {
+  if ($('deck').hidden) return;
+  if (!S.deck.slides.length && !S.busy) { const m = 'Make slides from “' + (S.ctx.name || S.ctx.imgName || 'my study material') + '”.'; logUser(m); slideCmd(m); }
+  else toast('Added. Tell me which slides to add or update from it.');
+}
+const deckText = () => `${S.deck.title || S.subject + ' slides'}\n\n` + S.deck.slides.map((s, i) => `Slide ${i + 1}: ${s.title}\n` + [s.sub, ...s.items, s.h1, ...s.items2, s.h2 ? (/example|check/.test(s.layout) ? 'Answer: ' : '') + s.h2 : ''].filter(Boolean).map(x => '  - ' + x).join('\n') + (s.notes ? `\n  Notes: ${s.notes}` : '')).join('\n\n');
+const dkGo = t => { t = t.trim(); if (!t) return false; if (S.busy) { toast('One moment…'); return false; } logUser(t); slideCmd(t); return true; };
+
+$('dkSend').onclick = () => { if (dkGo($('dkIn').value)) $('dkIn').value = ''; };
+$('dkIn').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('dkSend').click(); } };
+$('dkMic').onclick = () => { onHeard = t => dkGo(t); listen(); };
+$('dkAttach').onclick = () => $('file').click();
+$('dkSelX').onclick = () => setSel(null);
+$('dkClose').onclick = closeDeck;
+$('dkBig').onclick = () => $('deck').classList.toggle('big');
+$('dkPrev').onclick = () => nav(-1); $('dkNext').onclick = () => nav(1);
+$('dkUndo').onclick = () => { const d = S.deck, p = d.hist.pop(); if (!p) return; Object.assign(d, JSON.parse(p)); setSel(null); renderDeck(); dkStatus('Undid the last change.'); };
+$('dkDrive').onclick = () => S.deck.slides.length ? saveToDrive(S.deck.title || 'Slides', deckText()) : toast('Make some slides first.');
+$('dkPrint').onclick = () => {
+  const d = S.deck; if (!d.slides.length) return toast('Make some slides first.');
+  const p = $('printDeck'); p.style.setProperty('--sa', THEMES[d.theme] || THEMES.teal); p.innerHTML = d.slides.map(s => `<div class="sbox">${slideHtml(s)}</div>`).join(''); window.print();
+};
+$('dkPresent').onclick = () => {
+  if (!S.deck.slides.length) return toast('Make some slides first.');
+  const el = $('stageWrap'), go = el.requestFullscreen || el.webkitRequestFullscreen; if (!go) return toast('Full screen isn’t supported in this browser.');
+  go.call(el); readNotes();
+};
+$('rail').onclick = e => { const th = e.target.closest('.th[data-i]'); if (!th) return; S.deck.cur = +th.dataset.i; setSel(null); renderDeck(); readNotes(); };
+$('stage').addEventListener('click', e => { const sp = e.target.closest('.sp'); if (sp) sp.classList.add('open'); });
+$('stageWrap').addEventListener('click', e => { if (document.fullscreenElement) nav(e.clientX > innerWidth / 3 ? 1 : -1); });
+$('stage').addEventListener('mouseup', e => setTimeout(() => {
+  if (document.fullscreenElement) return;
+  const sl = getSelection(), txt = sl.toString().trim();
+  if (txt && sl.rangeCount && $('stage').contains(sl.anchorNode)) {
+    const r = sl.getRangeAt(0).cloneRange(), nd = r.commonAncestorContainer, el = (nd.nodeType === 1 ? nd : nd.parentElement).closest('[data-f]');
+    setSel({ text: txt.slice(0, 300), f: el?.dataset.f || '', range: r }); sl.removeAllRanges();
+  } else { const el = e.target.closest?.('[data-f]'); setSel(el ? { text: el.innerText.trim().slice(0, 300), f: el.dataset.f, el } : null); }
+}, 0));
+document.addEventListener('keydown', e => {
+  if ($('deck').hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') nav(1); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') nav(-1);
+});
+
+/* ---------- Wiring ---------- */
+setTheme(localStorage.getItem('tutor.theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+renderSubjects(); renderCtx(); renderChat(); renderHist(); cacheInfo(); setDrive(); switchModel('gemini');
+const savedUser = localStorage.getItem('tutor.user'); if (savedUser) setUser(savedUser); else if (!sessionStorage.getItem('tutor.skip')) $('gate').hidden = false;
+$('gateEmail').onclick = async () => { const v = $('emailIn').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return $('gateMsg').textContent = 'Enter a valid email address.'; if (sb) { $('gateMsg').textContent = 'Sending…'; const { error } = await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: location.href.split('#')[0] } }); $('gateMsg').textContent = error ? error.message : 'Check your email and click the sign-in link.'; return; } setUser(v); };
+$('emailIn').onkeydown = e => { if (e.key === 'Enter') $('gateEmail').click(); };
+$('signOut').onclick = () => { if (sb) sb.auth.signOut(); S.uid = null; setSync(''); setUser(''); };
+$('gateSkip').onclick = () => { sessionStorage.setItem('tutor.skip', '1'); $('gate').hidden = true; };
+$('gateGoogle').onclick = () => connectDrive(afterSignIn);
+if (innerWidth < 760) document.body.classList.add('collapsed');
+
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+$('toggleSide').onclick = () => document.body.classList.toggle('collapsed');
+$('newChat').onclick = newChat;
+$('model').onchange = e => switchModel(e.target.value);
+$('modeSeg').onclick = e => { const m = e.target.dataset.m; if (!m) return; S.mode = m; [...$('modeSeg').children].forEach(b => b.classList.toggle('on', b.dataset.m === m)); };
+$('send').onclick = () => send($('input').value);
+$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($('input').value); } };
+$('input').oninput = autosize;
+$('mic').onclick = () => { onHeard = null; listen(); };
+$('loop').onchange = e => { if (e.target.checked) { if (!S.busy) listen(); } else { stopSpeech(); if (listening) { stopRec ? stopRec(false) : rec.abort(); } audio('', ''); } };
+document.querySelector('.chips').onclick = e => {
+  const q = e.target.dataset.q; if (!q) return;
+  if (q === 'quiz') return practice('');
+  if (q === 'viz') { const t = $('input').value.trim(); if (t) { $('input').value = ''; autosize(); logUser(t); } return visualize(t); }
+  if (q === 'slides') { const t = $('input').value.trim(); if (!t && !S.ctx.text && !S.ctx.image) return openDeck(); $('input').value = ''; autosize(); const m = t || 'Make slides from my study material.'; logUser(m); return slideCmd(m); }
+  if (q === 'shot') { if (!S.ctx.image) return toast('Paste or drop a screenshot first (⌘V).'); return send('Explain this screenshot. What is it asking, and where should I start?'); }
+  send('Give me a hint for the next step. Don’t give the full answer.');
+};
+$('attach').onclick = e => { e.stopPropagation(); $('menu').hidden = !$('menu').hidden; };
+document.addEventListener('click', () => $('menu').hidden = true);
+$('mFile').onclick = () => $('file').click();
+$('file').onchange = e => { [...e.target.files].forEach(addFile); e.target.value = ''; };
+$('mDrive').onclick = pickDoc;
+$('driveBtn').onclick = () => connectDrive();
+$('mNotes').onclick = () => $('notes').showModal();
+$('notesCancel').onclick = () => $('notes').close();
+$('notesUse').onclick = () => { const t = $('notesText').value.trim(); if (t) { S.ctx.text = t; S.ctx.name = 'Pasted notes'; renderCtx(); $('notes').close(); ctxAdded(); } $('notes').close(); };
+$('ctx').onclick = e => { const x = e.target.dataset.x; if (!x) return; if (x === 'image') S.ctx.image = S.ctx.imgName = ''; else S.ctx.text = S.ctx.name = ''; renderCtx(); };
+$('qClose').onclick = () => $('quiz').hidden = true;
+$('qSave').onclick = () => quiz.length ? saveToDrive(`${S.subject} practice set`, quizText()) : toast('Generate a practice set first.');
+document.addEventListener('paste', e => {
+  const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (it) { e.preventDefault(); addFile(it.getAsFile()); }
+});
+let dragN = 0;
+addEventListener('dragenter', e => { e.preventDefault(); dragN++; $('drop').hidden = false; });
+addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('drop').hidden = true; } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('drop').hidden = true; [...e.dataTransfer.files].forEach(addFile); });
+speechSynthesis?.getVoices?.();
+$('voiceSel').innerHTML = VOICES.map(v => `<option value="${v}">${v} (natural)</option>`).join('') + '<option value="browser">Browser voice (offline)</option>';
+$('voiceSel').value = S.voice;
+$('voiceSel').onchange = e => { S.voice = e.target.value; localStorage.setItem('tutor.voice', S.voice); V.gemBad = 0; unlockAudio(); speak('Hi, I’m your tutor. This is how I’ll sound.'); };
+$('topicChip').onclick = () => { const f = prompt('Move this chat to which folder?', S.folder || S.subject); if (f && f.trim()) { S.folder = f.trim().slice(0, 30); save(); } };
+renderTopic();
+if (sb) {
+  $('gateNote').textContent = 'We’ll email you a sign-in link. Your chats and folders are saved to your account and follow you to any device.';
+  sb.auth.onAuthStateChange((ev, ses) => { const u = ses?.user; if (u && S.uid !== u.id) { S.uid = u.id; const em = (u.email || '').toLowerCase(); if (S.email !== em) setUser(em); setTimeout(pull, 0); } });
+} else setSync('Saved on this device only');
+</script>
+</head>
+<body>
+<aside id="side">
+  <div class="brand">Study Tutor</div>
+  <button id="newChat" class="btn full">New session</button>
+  <div class="lbl">Subject</div>
+  <div id="subjects" class="tags"></div>
+  <div class="lbl">History</div>
+  <ul id="hist"></ul>
+  <div class="foot">
+    <div id="who" class="mute"></div><div id="sync" class="mute"></div><button id="signOut" class="btn full" hidden>Sign out</button>
+    <div class="lbl">Tutor voice</div><select id="voiceSel" style="width:100%"></select>
+    <div class="lbl">Google Drive</div>
+    <div id="driveStatus" class="mute">Not connected</div>
+    <button id="driveBtn" class="btn full">Connect Google Drive</button>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <button id="toggleSide" class="icon" aria-label="Toggle sidebar">☰</button>
+    <div class="pill">
+      <select id="model" aria-label="Tutor model">
+        <option value="gemini">Groq Tutor (fastest)</option>
+        </select>
+      <div class="bar"><i id="prog"></i></div>
+      <span id="mstatus">Not loaded</span>
+    </div>
+    <div class="seg" id="modeSeg">
+      <button data-m="tutor" class="on">Tutor</button>
+      <button data-m="explain">Quick Explain</button>
+    </div>
+    <button id="topicChip" class="chip" hidden title="Click to move this chat to another folder"></button>
+    <button id="theme" class="icon" aria-label="Toggle dark mode">◐</button>
+  </header>
+
+  <div id="ctx"></div>
+  <div id="chat" aria-live="polite"></div>
+
+  <div class="composer">
+    <div class="chips">
+      <button class="chip" data-q="hint">Hint on next step</button>
+      <button class="chip" data-q="viz">Visualize</button>
+      <button class="chip" data-q="slides">Make slides</button>
+      <button class="chip" data-q="quiz">Make a 5-question quiz</button>
+      <button class="chip" data-q="shot">Explain this screenshot</button>
+    </div>
+    <div id="audio"><i></i><i></i><i></i><i></i><i></i><span id="audioLbl"></span></div>
+    <div class="row">
+      <div class="menuwrap">
+        <button id="attach" class="btn">+ Attach / Drive</button>
+        <div id="menu" hidden>
+          <button id="mFile">Image or PDF…</button>
+          <button id="mDrive">Google Doc…</button>
+          <button id="mNotes">Paste notes / text…</button>
+        </div>
+      </div>
+      <textarea id="input" rows="1" placeholder="Ask about your homework…"></textarea>
+      <button id="mic" class="btn" aria-label="Talk to tutor">Mic</button>
+      <button id="send" class="btn primary">Send</button>
+    </div>
+    <label class="loop"><input type="checkbox" id="loop"> Hands-free voice loop</label> <label class="loop" style="margin-left:14px"><input type="checkbox" id="think"> Show thinking</label>
+  </div>
+</main>
+
+<aside id="board" hidden>
+  <div class="qhead"><b>Whiteboard</b><span id="bStatus" class="mute">Draw your work. I’ll watch and respond.</span><button id="bBig" class="icon" aria-label="Expand whiteboard">⤢</button><button id="bClose" class="icon" aria-label="Close whiteboard">×</button></div>
+  <div class="tools">
+    <button id="tPen" class="btn on">Pen</button><button id="tEraser" class="btn">Eraser</button>
+    <button id="bUndo" class="btn">Undo</button><button id="bClear" class="btn">Clear</button>
+    <button id="bCheck" class="btn primary">Check my work</button>
+    <button id="bReplay" class="btn">Replay</button>
+    <label class="loop"><input type="checkbox" id="bAuto" checked> Check when I pause</label>
+    <label class="loop"><input type="checkbox" id="bVoice" checked> Voice</label>
+  </div>
+  <div class="bgen"><input id="bPrompt" placeholder="What should I explain? (or paste a slide with ⌘V, sketch an idea, then tap Diagram)"><button id="bViz" class="btn primary">Visualize</button><button id="bSvg" class="btn">Diagram</button><button id="bImg" class="btn">Image</button></div>
+  <div class="stage"><div class="canvaswrap"><canvas id="cBg" width="1600" height="1000"></canvas><canvas id="cUser" width="1600" height="1000"></canvas><canvas id="cAI" width="1600" height="1000"></canvas></div></div>
+  <div id="bSay" class="msg assistant"></div>
+</aside>
+
+<aside id="deck" hidden>
+  <div class="qhead"><b>Slides</b><span id="dkStatus" class="mute">Say what the deck is about, or drop in a PDF.</span>
+    <button id="dkUndo" class="btn" disabled>Undo</button><button id="dkPresent" class="btn">Present</button><button id="dkPrint" class="btn">PDF</button><button id="dkDrive" class="btn">Drive</button>
+    <button id="dkBig" class="icon" aria-label="Expand slides">⤢</button><button id="dkClose" class="icon" aria-label="Close slides">×</button></div>
+  <div class="dkbody">
+    <div id="rail"></div>
+    <div class="dkmain">
+      <div id="stageWrap"><div class="sbox" id="stage"></div></div>
+      <div class="dknav"><button id="dkPrev" class="icon" aria-label="Previous slide">◀</button><span id="dkPos" class="mute"></span><button id="dkNext" class="icon" aria-label="Next slide">▶</button>
+        <label class="loop"><input type="checkbox" id="dkVoice"> Read notes aloud</label></div>
+      <div id="dkNotes" class="mute"></div>
+      <div class="mute">Tip: click any text on a slide, or highlight a phrase, then tell me what to change.</div>
+    </div>
+  </div>
+  <div class="dkfoot">
+    <div id="dkSel" class="chip2" hidden><span id="dkSelTxt"></span><button id="dkSelX" aria-label="Clear selection">×</button></div>
+    <div class="row2"><button id="dkAttach" class="btn">+ PDF</button><input id="dkIn" autocomplete="off"><button id="dkMic" class="btn" aria-label="Speak to the slide maker">Mic</button><button id="dkSend" class="btn primary">Send</button></div>
+  </div>
+</aside>
+<div id="printDeck"></div>
+
+<aside id="quiz" hidden>
+  <div class="qhead"><b>Practice set</b><span id="qScore" class="mute"></span>
+    <button id="qSave" class="btn">Save to Google Drive</button>
+    <button id="qClose" class="icon" aria-label="Close">×</button></div>
+  <div id="qBody"></div>
+</aside>
+
+<dialog id="notes">
+  <p><b>Paste notes or text</b></p>
+  <textarea id="notesText" rows="10" placeholder="Paste class notes, a textbook paragraph, or a problem…"></textarea>
+  <div class="row2"><button id="notesCancel" class="btn">Cancel</button><button id="notesUse" class="btn primary">Use as study material</button></div>
+</dialog>
+
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>
+<div id="drop" hidden>Drop an image or PDF to study from it</div>
+<div id="gate" hidden><div class="gcard"><div class="brand">Study Tutor</div><p>Enter your email to keep your sessions on this device.</p><input id="emailIn" type="email" placeholder="you@email.com" autocomplete="email"><button id="gateEmail" class="btn primary full">Continue with email</button><p id="gateMsg" class="mute"></p><button id="gateGoogle" class="btn full">Sign in with Google (only for Drive)</button><button id="gateSkip" class="btn full">Continue without signing in</button><p class="mute" id="gateNote">Email sign-in is a local profile. There’s no password and nothing is sent anywhere.</p></div></div>
+<div id="toast" role="status"></div>
+</body>
+</html>
